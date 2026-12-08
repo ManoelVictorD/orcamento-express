@@ -12,10 +12,14 @@
       CSP via <meta>: o GitHub Pages não permite cabeçalhos customizados.
       O app é 100% local: não carrega script, fonte ou imagem de terceiros.
       connect-src inclui wa.me porque o botão de WhatsApp abre o link oficial.
+      NUNCA colocar `frame-ancestors` aqui (baseline A39): a diretiva só vale
+      por header HTTP e o navegador emite uma mensagem no console quando ela
+      vem por <meta> — o console tem que ficar totalmente silencioso. A
+      proteção contra framing é o frame-buster em src/main.tsx.
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://wa.me; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://wa.me; base-uri 'self'; form-action 'self'"
     />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />

@@ -65,8 +65,9 @@ menor contraexemplo quando uma propriedade falha:
 | 22 | `dangerouslySetInnerHTML` / `innerHTML` / `eval(` no código | Nenhuma ocorrência em `src/` (só a menção no comentário de `schemas.ts`) |
 | 23 | URL `http://` fora de localhost em código, config ou docs | Nenhuma ocorrência |
 | 24 | Service worker cacheando dado de usuário | Precace só de shell e assets públicos versionados (12 entradas no `dist/sw.js`); nenhum `runtimeCaching`; dado vive no IndexedDB e nunca passa pelo worker |
-| 25 | CSP via `<meta>` no HTML servido | Presente no HTML ao vivo (`default-src 'self'`, sem `unsafe-inline`/`unsafe-eval` em scripts); limitação conhecida: `frame-ancestors` é ignorada quando entregue por `<meta>` (ver THREAT-MODEL §6) |
+| 25 | CSP via `<meta>` no HTML servido | Presente no HTML ao vivo (`default-src 'self'`, sem `unsafe-inline`/`unsafe-eval` em scripts); `frame-ancestors` **não** está na meta (A39 — a diretiva só vale por header e gerava mensagem no console; a proteção contra framing é o frame-buster em `src/main.tsx`) |
 | 26 | Dependência comprometida conhecida (verme ChainDrop/Shai-Hulud, A36) | Lockfile limpo: `flat-cache@4.0.1`, `file-entry-cache@8.0.0`, `keyv@4.5.4` — todos abaixo das versões comprometidas; `npm audit --audit-level=high`: 0 vulnerabilidades |
+| 27 | Console do navegador (A39) | **Totalmente silencioso** — leitura real do console (Chromium headless, app montado): 0 mensagens de qualquer nível, 0 page errors, 0 requisições falhadas (verificado em 08/12/2026, antes e depois da correção) |
 
 ## Vazamentos reais achados pelo A21 e corrigidos NA MESMA release
 

@@ -58,6 +58,15 @@ jobs:
           echo "$html" | grep -q 'Content-Security-Policy' || { echo "CSP via meta ausente"; exit 1; }
           echo "HTML OK: bundle JS + CSS + CSP presentes"
 
+      - name: Sem frame-ancestors na meta CSP (baseline A39)
+        run: |
+          html=$(curl -s --max-time 15 https://manoelvictord.github.io/orcamento-express/)
+          if echo "$html" | grep -q 'frame-ancestors'; then
+            echo "frame-ancestors presente na meta CSP — a diretiva só vale por header e o navegador emite mensagem no console (A39: console totalmente silencioso)"
+            exit 1
+          fi
+          echo "A39 OK: nenhum frame-ancestors na meta CSP"
+
       - name: Abrir issue de alerta (se ainda não houver uma aberta)
         if: failure()
         env:

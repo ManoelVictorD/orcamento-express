@@ -7,7 +7,8 @@
 > usuário) **não se aplica** — não há back-end; os dados vivem no IndexedDB
 > do aparelho do próprio usuário, sob controle dele.
 >
-> Última revisão: 2026-12-08 (v1.0.0, conformidade pós-publicação — ver §14).
+> Última revisão: 2026-12-08 (v1.0.0, conformidade pós-publicação + A39 —
+> ver §14).
 
 ## 1. O que o app é — e o que ele não é
 
@@ -146,12 +147,17 @@ B9 (server-side), B10 (SQL), B11 (upload), B12 (backup de banco), B13
 (Security Advisor), A33 (extração de arquivo): **N/A** pelos mesmos motivos.
 A7 (headers de servidor): **N/A** — o Pages não permite header customizado;
 a compensação é a CSP via `<meta>` e **nenhuma dependência externa** (tudo
-bundlado — nada de CDN, portanto SRI não tem onde se aplicar). Limitação
-conhecida da CSP via meta: a diretiva `frame-ancestors` é **ignorada** quando
-entregue por `<meta>` (o navegador avisa no console) — ela só vale como
-header HTTP, que o Pages não permite. O risco prático aqui é baixo (app sem
-login e sem ação sensível acionável por framing — tudo é local), e fica
-registrado como limitação, não como falha.
+bundlado — nada de CDN, portanto SRI não tem onde se aplicar). A diretiva
+`frame-ancestors` **não vai na meta CSP** (baseline A39): ela só vale como
+header HTTP e o navegador emite uma mensagem no console quando entregue por
+`<meta>` — o console tem que ficar totalmente silencioso. A compensação é o
+frame-buster nas primeiras linhas de `src/main.tsx` (se a página estiver
+dentro de um iframe, ela sai dele; verificado com pai de mesma origem em
+08/12/2026). Limitação conhecida do frame-buster: o Chrome bloqueia a
+navegação do top-level a partir de frame de origem cruzada sem gesto do
+usuário — nesse caso a página continua dentro do frame. O risco prático
+aqui é baixo (app sem login e sem ação sensível acionável por framing —
+tudo é local).
 
 **Itens que PASSARAM a se aplicar desde a v1.0.0 (ver §14):** A21 (teste
 adversário — documentado em `docs/TESTE-ADVERSARIO.md`), A26 (plano de
@@ -351,3 +357,20 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   (validado localmente: "All 4 workflows have complete lockfile
   coverage") e re-enviado; o CI do HEAD final foi acompanhado até ficar
   verde (ver relatório da passada).
+- **A39 — console totalmente silencioso (08/12/2026, baseline v2.5):**
+  leitura real do console (Chromium headless via Playwright, build
+  servido no caminho do Pages, app montado) mostrava **1 mensagem** —
+  `The Content Security Policy directive 'frame-ancestors' is ignored
+  when delivered via a <meta> element` — porque a meta CSP trazia
+  `frame-ancestors 'none'`. Corrigido na mesma passada: (1)
+  `frame-ancestors` removido da meta CSP (a diretiva só vale por header
+  HTTP, que o Pages não permite); (2) frame-buster implementado como
+  primeiras linhas de `src/main.tsx`, antes de montar o React (NÃO como
+  `<script>` inline — seria bloqueado pela CSP `script-src 'self'` e
+  geraria erro no console). Re-verificação após o rebuild: **console
+  com 0 mensagens de qualquer nível, 0 page errors, 0 requisições
+  falhadas**, app montado. Frame-buster provado com pai de mesma origem
+  (o top navegou para o app; com pai `about:blank` o Chrome bloqueia a
+  navegação sem gesto do usuário — limitação do navegador, registrada
+  na §6). O workflow de uptime ganhou um passo de regressão que falha
+  se o HTML ao vivo voltar a conter `frame-ancestors`.
