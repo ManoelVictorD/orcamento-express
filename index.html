@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Orçamento profissional em PDF para prestadores de serviço — catálogo, desconto, validade, WhatsApp, histórico, offline, em pt-BR."
+    />
+    <meta name="theme-color" content="#C2410C" />
+    <!--
+      CSP via <meta>: o GitHub Pages não permite cabeçalhos customizados.
+      O app é 100% local: não carrega script, fonte ou imagem de terceiros.
+      connect-src inclui wa.me porque o botão de WhatsApp abre o link oficial.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://wa.me; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Orçamento Express — orçamento profissional em PDF</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: sans-serif; padding: 2rem; text-align: center">
+        O Orçamento Express precisa de JavaScript para funcionar — todos os seus dados ficam no
+        seu aparelho.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

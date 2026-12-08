@@ -1,0 +1,206 @@
+# Modelo de ameaça — Orçamento Express
+
+> PWA 100% local, sem servidor, sem conta, sem envio de dado para terceiros.
+> Categoria da baseline: **seção 1 (todos os projetos) + seção 3 (site
+> estático / PWA offline sem dados de usuário)** do documento
+> `seguranca-baseline-projetos.md` (v2.3). A seção 2 (back-end/dados de
+> usuário) **não se aplica** — não há back-end; os dados vivem no IndexedDB
+> do aparelho do próprio usuário, sob controle dele.
+>
+> Última revisão: 2026-12-08 (v1.0.0, antes do primeiro deploy público).
+
+## 1. O que o app é — e o que ele não é
+
+| | |
+|---|---|
+| **É** | Gerador de orçamento para prestadores de serviço: catálogo de itens/serviços, montagem de orçamento (itens, quantidades, preços, desconto, validade), pré-visualização do documento, PDF via impressão, envio no WhatsApp via link oficial `wa.me`, histórico com busca/filtro/status, perfil do prestador. Tudo offline (PWA instalável). |
+| **Não é** | Não é sistema de cobrança, não processa pagamento, não emite nota fiscal, não tem login nem multiusuário, não sincroniza em nuvem, não envia dado para servidor nenhum. |
+
+## 2. Ativos (o que precisa ser protegido)
+
+| Ativo | Onde vive | Sensibilidade |
+|---|---|---|
+| Catálogo de itens e preços do prestador | IndexedDB do aparelho | Média — é o preço do trabalho dele; vazar não expõe terceiro, mas expõe o negócio |
+| Orçamentos (cliente, telefone, itens, valores) | IndexedDB do aparelho | Média — contém nome e telefone de clientes (dado pessoal de terceiros, sob guarda do prestador) |
+| Perfil do prestador (nome, ofício, telefone, CPF/CNPJ) | IndexedDB do aparelho | Média — dado pessoal do próprio usuário |
+| Código-fonte e pipeline de CI | GitHub (repo público) | Alta — comprometimento do CI ou do Pages atinge todos os usuários |
+| Número sequencial do orçamento | IndexedDB (`sequencias`) | Baixa — só ordenação; nunca reutilizado (ver §5) |
+
+**Dados de exemplo:** os 8 itens semeados na primeira abertura (diária de
+pedreiro, assentamento de piso etc.) são **sintéticos**, com preços
+ilustrativos — não são preços reais de ninguém. O usuário edita ou exclui.
+
+## 3. Atores de ameaça
+
+| Ator | Capacidade | Interesse |
+|---|---|---|
+| Curioso com acesso físico ao aparelho desbloqueado | Lê o IndexedDB pelo navegador | Ver preços/clientes do prestador |
+| Site malicioso visitado no mesmo navegador | Nenhum acesso ao IndexedDB de outra origem (same-origin policy) | — |
+| Atacante da cadeia de suprimentos (dependência ou Action comprometida) | Injeta código no build → atinge todos os usuários do Pages | Roubar dados locais / trocar valores do orçamento |
+| Usuário malicioso (o próprio prestador contra si) | Digita dado hostil nos formulários | Quebrar o cálculo, injetar HTML no PDF/WhatsApp |
+| Interceptador de rede (Wi-Fi público) | Vê o tráfego | O app é servido por HTTPS (Pages); depois de instalado, funciona offline e não trafega dado |
+
+## 4. Vetores e controles
+
+### 4.1 Dado hostil digitado nos formulários (XSS / corrupção de cálculo)
+
+- **Vetor:** nome de item/cliente com `<img src=x onerror=...>`, preço
+  malformado (`1.2.3,45`), desconto de 101%, quantidade zero, texto gigante.
+- **Controles:**
+  - Validação Zod em **toda** entrada (`src/lib/schemas.ts`): tipos, faixas,
+    teto de 80 caracteres (nomes) e 500 caracteres (textos livres), rejeição
+    de caracteres de controle, desconto percentual ≤ 100, validade 1–90 dias,
+    quantidade > 0 e ≤ 10.000.
+  - Dinheiro em **centavos inteiros** (`src/lib/money.ts`): `parseBRLToCents`
+    rejeita milhar malformado (`1.2.3,45`), mais de 2 casas decimais e valores
+    acima de R$ 99.999.999,99; o desconto é travado no subtotal — o total
+    nunca fica negativo.
+  - React escapa tudo por padrão; **não há `dangerouslySetInnerHTML`** em
+    lugar nenhum do projeto (verificado por busca).
+  - CSP via `<meta>` no `index.html` (`default-src 'self'`, sem
+    `unsafe-inline`/`unsafe-eval` em scripts).
+- **Verificação:** `src/lib/__tests__/adversarial.test.ts` (entradas hostis),
+  `QuotePreview.test.tsx` (payload `<img onerror>` sai como texto, nenhum
+  `<img>` real é criado), `schemas.test.ts`, `money.test.ts`.
+
+### 4.2 Vazamento de dado para terceiros
+
+- **Vetor:** o app enviar dado (cliente, preço) para algum servidor.
+- **Controles:** o app **não tem `fetch` para API nenhuma** — a única origem
+  externa é o link oficial `wa.me`, aberto pelo usuário, com o texto do
+  orçamento codificado (`encodeURIComponent`). Nada é enviado sem o toque do
+  usuário, e o texto pode ser conferido antes de enviar (aba "Ver o texto
+  que vai para o WhatsApp"). Não há analytics nem rastreador.
+- **Verificação:** busca por `http://` (fora localhost) retorna vazio; o
+  bundle não contém origem externa além de `wa.me`.
+
+### 4.3 Service worker cacheando dado de usuário (baseline A29)
+
+- **Vetor:** o service worker cachear o documento do orçamento ou dado do
+  IndexedDB e expor para outro usuário do mesmo aparelho.
+- **Controles:** o worker (`vite-plugin-pwa`, `generateSW`) faz **precache
+  só de shell e assets públicos versionados** (JS/CSS/HTML/ícones/fontes
+  latinas com hash). Não há `runtimeCaching`, não há rota de API, não há
+  dado por usuário no Cache Storage — os dados vivem no IndexedDB e nunca
+  passam pelo worker. Não há conta nem login no app, então não há "logout
+  que limpa cache": o aparelho é de um único prestador por premissa do
+  produto (ver §7, risco residual R3).
+- **Verificação:** inspeção do `dist/sw.js` gerado — a lista de precache
+  contém só assets públicos; nenhum padrão de runtime caching.
+
+### 4.4 Cadeia de suprimentos (dependências e Actions)
+
+- **Vetor:** dependência ou Action comprometida injeta código no build.
+- **Controles:** `package-lock.json` versionado; `npm audit --audit-level=high`
+  bloqueante no CI; Dependabot (alerts + security updates) habilitado;
+  Trivy (fs scan, CRITICAL/HIGH bloqueia); Semgrep SAST com upload SARIF;
+  dependency-review em PRs; **todas as Actions fixadas por SHA** + arquivo
+  `.github/workflows/actions.lock` com verificação no CI; workflows auditados
+  com zizmor; SBOM CycloneDX gerado por run de CI.
+- **Verificação:** jobs `audit`, `trivy`, `semgrep`, `dependency-review`,
+  `lockfile` e `zizmor` no `ci.yml`, todos verdes no `main`.
+
+### 4.5 Segredos no código
+
+- **Vetor:** token ou chave commitado por acidente.
+- **Controles:** o app **não tem segredo nenhum** (não há chave de API, nem
+  token, nem credencial — nem no build). Gitleaks bloqueante no CI com
+  `fetch-depth: 0` (histórico completo) + secret scanning e push protection
+  habilitados no repositório.
+- **Verificação:** `gitleaks detect --source . --no-git` limpo; job `gitleaks`
+  verde.
+
+### 4.6 Número de orçamento reutilizado ou duplicado
+
+- **Vetor:** excluir um orçamento e o próximo reutilizar o número — dois
+  documentos diferentes com o mesmo número, confusão com o cliente.
+- **Controles:** contador persistente por ano (`sequencias` no IndexedDB) que
+  só avança; `createQuote` roda em transação Dexie (leitura do contador +
+  escrita do orçamento no mesmo passo) e o número exibido é o atribuído
+  pelo banco, nunca o da pré-visualização.
+- **Verificação:** `db.test.ts` — criar 0001 e 0002, excluir 0002, criar de
+  novo → 0003.
+
+## 5. Mapa OWASP Top 10:2025 (baseline A30)
+
+| Categoria | Como se aplica aqui | Estado |
+|---|---|---|
+| A01 Broken Access Control | Sem login e sem dado compartilhado — não há acesso cruzado a autorizar | N/A (sem multiusuário) |
+| A02 Security Misconfiguration | CSP via meta; sem header de servidor (Pages); CI com permissões mínimas | PASSA |
+| A03 Supply Chain Failures | Lockfile, audit, Trivy, SHA pins, actions.lock, SBOM, Scorecard | PASSA |
+| A04 Cryptographic Failures | Sem dado sensível em trânsito (HTTPS do Pages) nem em repouso remoto; dado local fica no aparelho do usuário | PASSA |
+| A05 Injection | Zod em toda entrada; React escapa saída; sem SQL; sem `eval`/`innerHTML` | PASSA |
+| A06 Insecure Design | Números nunca reutilizados; desconto travado; dinheiro em centavos inteiros | PASSA |
+| A07 Authentication Failures | Sem autenticação — não há o que quebrar | N/A |
+| A08 Software/Data Integrity | SHA pins, lockfile, SBOM, Gitleaks no histórico | PASSA |
+| A09 Logging/Alerting Failures | Sem log de dado sensível (o app não loga nada); alertas do GitHub (Dependabot, code scanning) ativos | PASSA |
+| A10 Mishandling of Exceptional Conditions | Erro de validação → mensagem genérica, sem stack trace; dado inconsistente → degradação (ex.: data inválida vira "—"), nunca crash; falha ao salvar → mensagem e estado preservado | PASSA |
+
+## 6. Itens da baseline que NÃO se aplicam (seção 3)
+
+B1 (autenticação), B2 (RLS), B3 (servidor), B4 (repouso remoto), B5
+(segredos em env — não há segredo), B6 (audit logging), B8 (rate limiting),
+B9 (server-side), B10 (SQL), B11 (upload), B12 (backup de banco), B13
+(pagamentos): **não há back-end, conta, upload nem pagamento**. A20
+(timeout/payload de servidor), A24 (Docker), A27 (domínio próprio), A31
+(Security Advisor), A33 (extração de arquivo): **N/A** pelos mesmos motivos.
+A7 (headers de servidor): **N/A** — o Pages não permite header customizado;
+a compensação é a CSP via `<meta>` e **nenhuma dependência externa** (tudo
+bundlado — nada de CDN, portanto SRI não tem onde se aplicar). Limitação
+conhecida da CSP via meta: a diretiva `frame-ancestors` é **ignorada** quando
+entregue por `<meta>` (o navegador avisa no console) — ela só vale como
+header HTTP, que o Pages não permite. O risco prático aqui é baixo (app sem
+login e sem ação sensível acionável por framing — tudo é local), e fica
+registrado como limitação, não como falha.
+
+## 7. Riscos residuais aceitos
+
+| # | Risco | Por que é aceitável | Revisita |
+|---|---|---|---|
+| R1 | Os dados vivem só no aparelho: se o usuário limpar os dados do navegador ou trocar de aparelho sem exportar os PDFs, perde catálogo e histórico. | É a premissa do produto (offline, sem conta, sem nuvem). O README e o SECURITY.md avisam; o backup/exportação está no roadmap como prioridade máxima. | Quando o backup JSON (roadmap) for implementado. |
+| R2 | O PDF é gerado pela impressão do navegador ("Salvar como PDF") — a aparência depende do navegador. | É o mecanismo padrão, sem dependência externa e sem custo; a folha usa `@page A4` e imprime só o documento. Testado no Chromium (ver README). | Se surgir divergência visual relevante em outro navegador. |
+| R3 | Aparelho compartilhado: quem abrir o PWA no mesmo aparelho vê os orçamentos (não há login). | O produto é para o aparelho pessoal do prestador; login/senha seria custo e complexidade contra a proposta (sem conta, offline). O README deixa claro que os dados ficam no aparelho. | Se houver pedido de multiusuário ou modo com senha. |
+
+## 8. Plano de resposta a incidente (baseline A26)
+
+1. **Quem age:** o mantenedor (Manoel Victor Duarte) — o repo é individual.
+2. **Conter:** se um segredo vazar (não há segredo no projeto, mas se um dia
+   houver): revogar/rotacionar imediatamente; se uma dependência for
+   comprometida: fixar a versão anterior no `package-lock.json` e travar o
+   deploy (o Pages só publica o que passa no CI verde).
+3. **Prazo:** vulnerabilidade crítica em até 24h; alta em até 7 dias.
+4. **Comunicar:** advisory do GitHub + nota no README/CHANGELOG quando houver
+   usuário afetado; o canal de reporte é o SECURITY.md.
+5. **Registrar:** post-mortem curto no THREAT-MODEL (seção 9) com causa,
+   correção e o que mudou no checklist.
+
+## 9. Exceções registradas
+
+_Nenhuma exceção aberta na v1.0.0 — todos os itens obrigatórios da baseline
+passam ou estão registrados como N/A com motivo acima._
+
+> Formato de exceção (quando surgir): item, motivo, risco aceito, gatilho de
+> revisita e prazo máximo. Exceção sem esses 5 campos não vale.
+
+## 10. Histórico de auditoria
+
+- **2026-12-08 (v1.0.0, pré-publicação):** auditoria contra a baseline v2.3
+  (seções 1 + 3). Achados corrigidos na mesma passada (regra 23): 6 testes
+  falhando (número de orçamento reutilizado após exclusão; `parseBRLToCents`
+  aceitando milhar malformado `1.2.3,45`; linha do WhatsApp com o ofício fora
+  do negrito; 3 testes de `QuotePreview` com `getByText` em texto duplicado
+  e NBSP na consulta). Teste adversário incluído
+  (`src/lib/__tests__/adversarial.test.ts`). Resultado: 56 testes passando,
+  build OK, `npm audit` limpo, Gitleaks limpo, PWA verificado no `dist/`.
+- **2026-12-08 (verificação visual pré-publicação — achado bloqueante):**
+  o build passava e o CI estava verde, mas o app renderizava **sem nenhum
+  estilo**: o `vite.config.ts` não incluía o plugin `@tailwindcss/vite`
+  (apesar de ele estar nas `devDependencies`), então o `@import
+  'tailwindcss'` não gerava nenhuma utilidade — o CSS construído continha
+  literalmente `@layer utilities{@tailwind utilities;}`. Corrigido na mesma
+  passada (plugin adicionado ao `vite.config.ts`) e **re-verificado
+  visualmente** com screenshot headless: cabeçalho verde-sálvia, botão
+  terracota, fundo areia, documento com timbre — identidade conforme o
+  projeto. Lição registrada: build verde não prova nada sem verificação
+  visual; o mesmo bug existe no `preco-certo` (o `dist/` dele também não
+  contém `.flex` — reportado ao coordenador, fora do escopo deste repo).
