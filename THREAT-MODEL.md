@@ -417,3 +417,10 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   O job entrou como contexto exigido na proteção do `main` (ver
   relatório da passada) e o README (roadmap) foi atualizado para a rota
   CDP, sem Playwright.
+- **Correção no job A39 (primeira execução, regra 23):** o job falhou
+  no passo "Servir o build (vite preview)" — o servidor estava no ar,
+  mas o curl para `127.0.0.1` dava "connection refused": sem `--host`,
+  o Vite escuta só no `::1` (IPv6). Corrigido com `--host 127.0.0.1`
+  no `vite preview` (reproduzido e confirmado localmente antes do
+  push: sem o flag, `127.0.0.1` dá 000; com o flag, 200 e o check
+  passa com 0 mensagens).

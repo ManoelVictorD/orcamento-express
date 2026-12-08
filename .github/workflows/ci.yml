@@ -255,7 +255,11 @@ jobs:
 
       - name: Servir o build (vite preview)
         run: |
-          nohup npx vite preview --port 4173 --strictPort > /tmp/vite-preview.log 2>&1 &
+          # --host 127.0.0.1 é obrigatório: sem ele o Vite escuta só no
+          # ::1 (IPv6) e o curl para 127.0.0.1 dá "connection refused" —
+          # foi o que derrubou este job na primeira tentativa (o servidor
+          # estava no ar, mas inalcançável por IPv4).
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/vite-preview.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -s -o /dev/null --max-time 2 http://127.0.0.1:4173/orcamento-express/; then
               echo "preview no ar"
