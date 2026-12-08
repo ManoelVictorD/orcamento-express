@@ -1,0 +1,71 @@
+# Monitoramento de uptime do Orçamento Express (baseline A28 — gratuito,
+# sem serviço externo).
+#
+# POR QUE ESTE WORKFLOW EXISTE: sem monitoramento, uma queda do site no
+# GitHub Pages só é percebida quando alguém reclama. A baseline (A28)
+# exige uptime monitorado com alerta chegando ao Manoel. A alternativa
+# gratuita é este check agendado no GitHub Actions — sem UptimeRobot, sem
+# plano pago.
+#
+# O QUE ELE FAZ (toda hora, sem custo):
+#   1. Site publicado — GET https://manoelvictord.github.io/orcamento-express/
+#      (espera 200).
+#   2. Documento principal — GET .../assets/index-*.js não é estável (o hash
+#      muda a cada build), então o segundo check baixa o HTML e confirma que
+#      ele referencia o bundle JS e o CSS compilado (prova que o conteúdo
+#      carrega, não só que o servidor responde).
+# SE ALGUM CHECK FALHAR: o job falha (visível em Actions + e-mail do GitHub)
+# E abre uma issue "Monitoramento: Orçamento Express fora do ar" (só uma por
+# vez — se já houver uma aberta com o mesmo título, não duplica).
+#
+# O QUE ELE NÃO COBRE (registrado com honestidade): o check prova que o
+# site responde e que o HTML referencia os assets — não prova que o React
+# monta a tela (isso é verificado visualmente a cada release, ver
+# THREAT-MODEL §10) nem que o IndexedDB do usuário está íntegro (dado
+# local, fora do alcance de qualquer monitoramento remoto).
+#
+# SEGURANÇA: nenhuma credencial — só GETs públicos. Sem `uses:` (nenhuma
+# Action de terceiros), então nada a fixar por SHA (baseline A17) e nada a
+# acrescentar ao `.github/workflows/actions.lock`. Permissões mínimas
+# (contents: read + issues: write só para abrir a issue de alerta).
+name: Monitoramento (uptime)
+
+on:
+  schedule:
+    - cron: "0 * * * *" # toda hora
+  workflow_dispatch: # manual, para testar
+
+permissions:
+  contents: read
+  issues: write # só para abrir a issue de alerta quando um check falha
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Site publicado responde 200
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://manoelvictord.github.io/orcamento-express/)
+          echo "Pages: HTTP $code"
+          test "$code" = "200"
+
+      - name: HTML referencia o bundle JS e o CSS compilado
+        run: |
+          html=$(curl -s --max-time 15 https://manoelvictord.github.io/orcamento-express/)
+          echo "$html" | grep -q 'assets/index-.*\.js' || { echo "bundle JS não referenciado"; exit 1; }
+          echo "$html" | grep -q 'assets/index-.*\.css' || { echo "CSS compilado não referenciado"; exit 1; }
+          echo "$html" | grep -q 'Content-Security-Policy' || { echo "CSP via meta ausente"; exit 1; }
+          echo "HTML OK: bundle JS + CSS + CSP presentes"
+
+      - name: Abrir issue de alerta (se ainda não houver uma aberta)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Monitoramento: Orçamento Express fora do ar"
+          abertas=$(gh issue list --search "$titulo in:title state:open" --json number --jq 'length')
+          if [ "$abertas" = "0" ]; then
+            gh issue create --title "$titulo" --body "O monitoramento horário falhou em $(date -u +%Y-%m-%dT%H:%M:%SZ). Ver o run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Checar: GitHub Pages e o workflow Deploy Pages. Fechar a issue quando o site voltar (o próximo run verde confirma)."
+          else
+            echo "Já existe uma issue aberta de alerta — sem duplicar."
+          fi

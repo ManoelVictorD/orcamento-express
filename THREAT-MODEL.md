@@ -3,11 +3,11 @@
 > PWA 100% local, sem servidor, sem conta, sem envio de dado para terceiros.
 > Categoria da baseline: **seção 1 (todos os projetos) + seção 3 (site
 > estático / PWA offline sem dados de usuário)** do documento
-> `seguranca-baseline-projetos.md` (v2.3). A seção 2 (back-end/dados de
+> `seguranca-baseline-projetos.md` (v2.4). A seção 2 (back-end/dados de
 > usuário) **não se aplica** — não há back-end; os dados vivem no IndexedDB
 > do aparelho do próprio usuário, sob controle dele.
 >
-> Última revisão: 2026-12-08 (v1.0.0, antes do primeiro deploy público).
+> Última revisão: 2026-12-08 (v1.0.0, conformidade pós-publicação — ver §14).
 
 ## 1. O que o app é — e o que ele não é
 
@@ -153,6 +153,12 @@ header HTTP, que o Pages não permite. O risco prático aqui é baixo (app sem
 login e sem ação sensível acionável por framing — tudo é local), e fica
 registrado como limitação, não como falha.
 
+**Itens que PASSARAM a se aplicar desde a v1.0.0 (ver §14):** A21 (teste
+adversário — documentado em `docs/TESTE-ADVERSARIO.md`), A26 (plano de
+resposta a incidente — `docs/INCIDENT-RESPONSE.md`), A28 (monitoramento —
+workflow `.github/workflows/uptime.yml`, check horário do Pages com issue
+de alerta), A36 (cheque de pacotes maliciosos no lockfile — limpo, ver §14).
+
 ## 7. Riscos residuais aceitos
 
 | # | Risco | Por que é aceitável | Revisita |
@@ -163,6 +169,9 @@ registrado como limitação, não como falha.
 
 ## 8. Plano de resposta a incidente (baseline A26)
 
+O plano completo vive em `docs/INCIDENT-RESPONSE.md` (quem age, contenção
+por cenário, prazos, comunicação, post-mortem). Resumo:
+
 1. **Quem age:** o mantenedor (Manoel Victor Duarte) — o repo é individual.
 2. **Conter:** se um segredo vazar (não há segredo no projeto, mas se um dia
    houver): revogar/rotacionar imediatamente; se uma dependência for
@@ -171,8 +180,8 @@ registrado como limitação, não como falha.
 3. **Prazo:** vulnerabilidade crítica em até 24h; alta em até 7 dias.
 4. **Comunicar:** advisory do GitHub + nota no README/CHANGELOG quando houver
    usuário afetado; o canal de reporte é o SECURITY.md.
-5. **Registrar:** post-mortem curto no THREAT-MODEL (seção 9) com causa,
-   correção e o que mudou no checklist.
+5. **Registrar:** post-mortem curto no THREAT-MODEL (seção 10, histórico
+   de auditoria) com causa, correção e o que mudou no checklist.
 
 ## 9. Exceções registradas
 
@@ -289,3 +298,46 @@ não-provedores cobririam); o secret scanning e o push protection do
 GitHub estão ativos. Ligar esses dois controles exigiria transferir o
 repositório para uma organização no GitHub Team (plano pago) — decisão
 do Manoel, não tomada aqui.
+
+## 14. Conformidade pós-publicação (08/12/2026 — baseline v2.4)
+
+Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
+(seções 1 + 3). Local sincronizado com o remoto antes de mexer (HEAD
+`c0288a79`, 45 blobs conferidos, 0 divergências).
+
+- **Testes de propriedade (fast-check 4.11.0, novo):** `fast-check`
+  instalado como devDependency (autorização do Manoel, 08/12 ~11:21) e
+  `src/lib/__tests__/property.test.ts` criado — 18 propriedades cobrindo
+  `money.ts`, `quote.ts`, `schemas.ts` e `whatsapp.ts`, 100 casos gerados
+  por propriedade (1.800 casos por run). Suíte total: **74 testes
+  (56 unitários + 18 de propriedade), todos verdes**, mais typecheck,
+  lint e build verdes localmente. O teste adversário A21 foi re-rodado:
+  8/8 passando (ver `docs/TESTE-ADVERSARIO.md`).
+- **Workflow de uptime (novo, A28):** `.github/workflows/uptime.yml` —
+  check horário do Pages (HTTP 200 + HTML referenciando bundle JS e CSS
+  compilados + CSP via meta) com abertura de issue de alerta (sem
+  duplicar). Sem `uses:` — nenhuma Action de terceiros, nada a fixar por
+  SHA e nada a acrescentar ao `actions.lock`.
+- **Docs (novos, A21/A26):** `docs/TESTE-ADVERSARIO.md` (26 vetores
+  documentados com resultado real + fuzzing) e `docs/INCIDENT-RESPONSE.md`
+  (quem age, contenção por cenário, prazos, comunicação, post-mortem).
+- **A36 (pacotes maliciosos, novo na v2.4):** lockfile conferido contra
+  as versões comprometidas do verme ChainDrop/Shai-Hulud — limpo
+  (`flat-cache@4.0.1`, `file-entry-cache@8.0.0`, `keyv@4.5.4`, todos
+  abaixo das versões comprometidas). `npm audit --audit-level=high`:
+  **0 vulnerabilidades**. Dependabot alerts abertos: **0**.
+- **A35 (contas de bot, novo na v2.4):** nenhuma conta de bot ou GitHub
+  App com escrita neste repo; o CI usa só o `GITHUB_TOKEN` com
+  permissões mínimas declaradas por job (A23). Nada a corrigir.
+- **A37 (gate de RLS) / A38 (ferramentas de acesso remoto) / B32 (seeds
+  MFA) / M7 (OAuth em MCP):** N/A — sem Supabase, sem ferramenta de
+  acesso remoto no repo ou no CI, sem MFA de serviço, sem MCP.
+- **A32:** runtime pinado (`engines: node >=24.22.3` no `package.json`,
+  Node 24.22.3 no CI) — versão com o patch de segurança de 01/dez/2026.
+- **Verificação ao vivo:** CI verde no HEAD anterior (`c0288a79` —
+  runs CI/Pages/Scorecard `success`); Pages respondendo 200 com a CSP
+  via meta e o bundle atual; branch protection com os 10 status checks
+  exigidos; secret scanning + push protection ativos; code scanning com
+  4 alertas abertos, todos de maturidade do Scorecard (FuzzingID,
+  CIIBestPracticesID, CodeReviewID, MaintainedID — severidade nula,
+  documentados na §12), 0 de severidade error.
