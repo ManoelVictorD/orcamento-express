@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -51,6 +49,11 @@ jobs:
           path: dist
 
   deploy:
+    # `pages: write` e `id-token: write` vivem SÓ neste job (o único que
+    # publica): no nível do workflow o zizmor acusa excessive-permissions.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

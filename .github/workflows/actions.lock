@@ -83,13 +83,24 @@ dependencies:
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
+    # A mesma ação referenciada pela tag major (@v4) no action.yml do
+    # upload-pages-artifact: o grafo do lockfile casa a aresta pela ref
+    # usada, então a entrada pela tag é necessária além da entrada pelo SHA.
+    'actions/upload-artifact@v4':
+        ref: 'v4'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa':
         ref: 'v3'
         commit: 'sha1-56afc609e74202658d3ffba0e8f6dda462b719fa'
         owner_id: 44036562
         repo_id: 496012378
         uses:
-            - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+            # A aresta é registrada com a ref EXATA do action.yml da ação
+            # (upload-pages-artifact usa actions/upload-artifact@v4) — com
+            # SHA o `gh actions-lock --verify` reclama de lockfile incompleto.
+            - 'actions/upload-artifact@v4'
     'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
         ref: 'v0.2.6'
         commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
