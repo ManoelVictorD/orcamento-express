@@ -61,7 +61,12 @@ jobs:
       - name: Sem frame-ancestors na meta CSP (baseline A39)
         run: |
           html=$(curl -s --max-time 15 https://manoelvictord.github.io/orcamento-express/)
-          if echo "$html" | grep -q 'frame-ancestors'; then
+          # A diretiva só vale dentro da meta CSP — o comentário HTML que
+          # proíbe frame-ancestors menciona o termo e NÃO pode disparar o
+          # alerta, então o teste olha só o conteúdo da meta (com as
+          # quebras de linha achatadas, porque a tag ocupa várias linhas).
+          csp=$(echo "$html" | tr '\n' ' ' | grep -o 'http-equiv="Content-Security-Policy"[^>]*' || true)
+          if echo "$csp" | grep -q 'frame-ancestors'; then
             echo "frame-ancestors presente na meta CSP — a diretiva só vale por header e o navegador emite mensagem no console (A39: console totalmente silencioso)"
             exit 1
           fi
@@ -73,9 +78,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           titulo="Monitoramento: Orçamento Express fora do ar"
-          abertas=$(gh issue list --search "$titulo in:title state:open" --json number --jq 'length')
+          # --repo é obrigatório: este workflow não faz checkout, então o
+          # `gh` não tem repositório git local para descobrir o repo.
+          abertas=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "$titulo in:title state:open" --json number --jq 'length')
           if [ "$abertas" = "0" ]; then
-            gh issue create --title "$titulo" --body "O monitoramento horário falhou em $(date -u +%Y-%m-%dT%H:%M:%SZ). Ver o run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Checar: GitHub Pages e o workflow Deploy Pages. Fechar a issue quando o site voltar (o próximo run verde confirma)."
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O monitoramento horário falhou em $(date -u +%Y-%m-%dT%H:%M:%SZ). Ver o run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Checar: GitHub Pages e o workflow Deploy Pages. Fechar a issue quando o site voltar (o próximo run verde confirma)."
           else
             echo "Já existe uma issue aberta de alerta — sem duplicar."
           fi

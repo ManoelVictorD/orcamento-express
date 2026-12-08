@@ -374,3 +374,27 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   navegação sem gesto do usuário — limitação do navegador, registrada
   na §6). O workflow de uptime ganhou um passo de regressão que falha
   se o HTML ao vivo voltar a conter `frame-ancestors`.
+
+- **Correções no uptime após o primeiro disparo manual (regra 23):** o
+  disparo manual do uptime no HEAD `a9d5515d` falhou em 2 passos, ambos
+  corrigidos na mesma passada: (1) o passo A39 dava falso positivo — o
+  `grep 'frame-ancestors'` olhava o HTML inteiro e o comentário HTML que
+  proíbe a diretiva menciona o termo; o passo agora extrai só o conteúdo
+  da meta CSP (com quebras de linha achatadas) e testa nele; (2) o passo
+  de alerta falhava com `failed to run git: fatal: not a git repository`
+  — o workflow não faz checkout e o `gh` não tinha como descobrir o
+  repo; os comandos `gh issue list/create` agora passam
+  `--repo "$GITHUB_REPOSITORY"`. O caminho de alerta (só roda com
+  `if: failure()`) fica validado na próxima falha real — não foi
+  quebrado o site de propósito para testá-lo.
+- **Achado do radar-vivo, verificado (08/12/2026):** o executor do
+  radar-vivo alertou que o `uptime.yml` não teria entrada no
+  `actions.lock`. Verificado: a entrada `'.github/workflows/uptime.yml':
+  []` **já existia** (adicionada na passada do lockfile, `22bbc29b` →
+  `dba47c07`), `gh actions-lock --verify-local` retorna "All 4 workflows
+  have complete lockfile coverage" e o job `lockfile` do CI está verde
+  nos HEADs `dba47c07` e `a9d5515d`. Nada a corrigir nesse ponto — o
+  achado não se confirmou neste repo. (O mesmo padrão — workflow sem
+  `uses:` e sem checkout — existe no `monitoramento.yml` do chico-ai;
+  se o alerta dele também falhar por falta de `--repo`, é outro repo,
+  fora deste escopo.)
