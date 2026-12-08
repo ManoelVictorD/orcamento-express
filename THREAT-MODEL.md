@@ -398,3 +398,22 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   `uses:` e sem checkout — existe no `monitoramento.yml` do chico-ai;
   se o alerta dele também falhar por falta de `--repo`, é outro repo,
   fora deste escopo.)
+
+- **A39 no CI (08/12/2026, baseline viva):** além da leitura manual, o
+  CI ganhou o job `Console silencioso (A39)` (`.github/workflows/ci.yml`):
+  build → `vite preview` local → `scripts/console-check.mjs`, que abre o
+  site construído no Chrome headless pré-instalado do runner, pilotado
+  via CDP com o WebSocket nativo do Node 24 (zero dependências), e falha
+  se houver qualquer mensagem no console durante o carregamento + a
+  navegação pelas 4 abas. **Rota sem Playwright:** o `npm install
+  playwright` foi sinalizado por um check de segurança do sistema na
+  execução do sankey, então o pacote NÃO foi instalado aqui (a
+  dependência chegou a entrar no `package.json` e foi removida na mesma
+  passada); se o runner não tiver Chrome/Chromium, o job falha com
+  mensagem clara e nada é instalado — a falta do binário é decisão do
+  Manoel. O script foi verificado localmente nos 3 caminhos: site real
+  → exit 0 com 0 mensagens; página com `console.warn` → exit 1 com a
+  mensagem listada; binário ausente → exit 2 com a mensagem de decisão.
+  O job entrou como contexto exigido na proteção do `main` (ver
+  relatório da passada) e o README (roadmap) foi atualizado para a rota
+  CDP, sem Playwright.

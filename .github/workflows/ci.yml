@@ -225,3 +225,48 @@ jobs:
           inputs: .github/workflows/
           advanced-security: false
           online-audits: false
+
+  console-check:
+    name: Console silencioso (A39)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24.22.3
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # O Chrome vem pré-instalado no runner (ubuntu-latest) — o script
+      # procura o binário e falha com mensagem clara se não existir.
+      # NÃO instalar Playwright nem baixar navegador (decisão do Manoel).
+      - name: Confirmar Chrome pré-instalado no runner
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner — sem instalar Playwright (aguardar decisão do Manoel)"; exit 1; }
+
+      - name: Build (Vite + PWA)
+        run: npm run build
+
+      - name: Servir o build (vite preview)
+        run: |
+          nohup npx vite preview --port 4173 --strictPort > /tmp/vite-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null --max-time 2 http://127.0.0.1:4173/orcamento-express/; then
+              echo "preview no ar"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "vite preview não subiu"; cat /tmp/vite-preview.log; exit 1
+
+      # O script falha (exit 1) com a lista completa se houver qualquer
+      # mensagem no console — log, info, warning ou error — durante o
+      # carregamento + a navegação pelas 4 abas do app.
+      - name: Console silencioso (A39)
+        run: node scripts/console-check.mjs http://127.0.0.1:4173/orcamento-express/

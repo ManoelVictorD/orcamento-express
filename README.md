@@ -114,7 +114,7 @@ A v1 é a versão recomendada; as expansões abaixo já estão definidas e docum
 - **Editar item do catálogo e do orçamento salvo** (hoje o catálogo só cria/exclui; o orçamento é recriado por duplicação).
 - **Foto do serviço** no item do catálogo (anexo local, sem upload).
 - **Relatório do mês** — orçamentos enviados/aprovados e valor total, exportar CSV.
-- **Testes e2e (Playwright)** — fluxo completo offline no CI.
+- **Testes e2e (Chrome headless via CDP, sem Playwright)** — fluxo completo offline no CI. (A instalação do Playwright foi sinalizada por um check de segurança do sistema — a rota é o Chrome pré-instalado pilotado via CDP, como no job de console A39.)
 - **Lembrete de validade vencida** — orçamentos enviados há mais de X dias sem retorno.
 
 ## Licença
