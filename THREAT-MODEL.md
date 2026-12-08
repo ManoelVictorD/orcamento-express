@@ -414,9 +414,9 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   Manoel. O script foi verificado localmente nos 3 caminhos: site real
   → exit 0 com 0 mensagens; página com `console.warn` → exit 1 com a
   mensagem listada; binário ausente → exit 2 com a mensagem de decisão.
-  O job entrou como contexto exigido na proteção do `main` (ver
-  relatório da passada) e o README (roadmap) foi atualizado para a rota
-  CDP, sem Playwright.
+  O job entrou como contexto exigido na proteção do `main` (11 contextos
+  no total, confirmado via API após o CI verde do HEAD final) e o README
+  (roadmap) foi atualizado para a rota CDP, sem Playwright.
 - **Correção no job A39 (primeira execução, regra 23):** o job falhou
   no passo "Servir o build (vite preview)" — o servidor estava no ar,
   mas o curl para `127.0.0.1` dava "connection refused": sem `--host`,
