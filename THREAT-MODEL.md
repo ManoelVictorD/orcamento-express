@@ -204,3 +204,75 @@ passam ou estão registrados como N/A com motivo acima._
   projeto. Lição registrada: build verde não prova nada sem verificação
   visual; o mesmo bug existe no `preco-certo` (o `dist/` dele também não
   contém `.flex` — reportado ao coordenador, fora do escopo deste repo).
+
+## 11. Auditoria dupla pós-publicação (08/12/2026) — migração Vitest 5
+
+- **Vitest 5 — `toBeInTheDocument` não existia no `Assertion`
+  (corrigido).** A PR #11 do Dependabot (vitest 3.2.6→5.1.2) ficava com
+  o CI vermelho no `typecheck`: `TS2339: Property 'toBeInTheDocument'
+  does not exist on type 'Assertion<void, HTMLElement>'`. Causa raiz:
+  o arquivo `vitest.setup.ts` — que importa
+  `@testing-library/jest-dom/vitest` (o módulo que amplia o
+  `Assertion` do Vitest com os matchers do jest-dom) — **não estava no
+  programa do `tsc`**: o `tsconfig.json` incluía só `src`,
+  `vitest.config.ts` e `vite.config.ts`, e o `vitest.config.ts`
+  referencia o setup só como string em `setupFiles`. Com o Vitest 3 a
+  ampliação chegava por outro caminho e o `typecheck` passava; com o
+  Vitest 5 ela sumiu. **CORRIGIDO:** `vitest.setup.ts` incluído no
+  `include` do `tsconfig.json`. Junto: bump vitest 3.2.6→5.1.2,
+  `@vitest/coverage-v8` 3.2.6→5.1.2 e `@testing-library/jest-dom`
+  6.9.1→8.0.0 (o jest-dom 8 declara `peerOptional vitest >=5 <6` —
+  é a versão compatível com o Vitest 5). Verificado localmente:
+  `typecheck` limpo, 56/56 testes, lint e build OK.
+- **minimatch/glob transitivos (corrigido).** O bump do Vitest 5 removeu
+  o `glob` 10.5.0 da árvore, mas restavam cópias vulneráveis aninhadas:
+  `minimatch` 9.0.9 (via `@typescript-eslint/typescript-estree`) e
+  10.2.6 (via `workbox-build`), ambas afetadas por GHSA-c859 e
+  GHSA-g3hv (conferido na OSV API), e `glob` 11.1.0 (via
+  `workbox-build`), afetado por GHSA-c6wh. **CORRIGIDO:** `overrides`
+  no `package.json` — `minimatch ^11.0.8` e `glob ^14.0.6` — que
+  forçam uma única cópia de cada na árvore (lockfile: minimatch
+  11.0.11, glob 14.0.8). Verificado localmente: lint, testes e build
+  (incluindo a geração do service worker pelo `workbox-build`) passam
+  com as versões forçadas. Com isso os 6 alertas do Dependabot fecham
+  (vitest/mocker GHSA-82fw e GHSA-qxg6, glob GHSA-c6wh, minimatch
+  GHSA-c859 e GHSA-g3hv).
+- **CODEOWNERS (adicionado).** O arquivo `.github/CODEOWNERS` (regra
+  A34 — `.github/workflows/` sob o dono) não estava no remoto; incluído
+  neste commit.
+
+## 12. Disposições do OSSF Scorecard (alertas de maturidade, não de vulnerabilidade)
+
+Os alertas abaixo são do Scorecard e medem **maturidade de processo**,
+não vulnerabilidades no código. Estão documentados aqui com o motivo,
+não ignorados:
+
+- **SASTID (falso positivo):** o SAST (Semgrep) roda no CI em todo push
+  e o relatório SARIF é enviado ao code scanning — mas o Scorecard só
+  detecta SAST quando há um PR merged, e este repo só recebe push
+  direto do dono. O controle existe; a detecção é que não o enxerga.
+- **CodeReviewID:** não há processo de revisão por PR — o repo é
+  individual e os pushes são diretos do dono. Não é um defeito de
+  segurança do código; é uma decisão de fluxo documentada.
+- **MaintainedID:** o repo foi criado em 07/12/2026 (1 dia na auditoria
+  de 08/12) — o Scorecard exige 90 dias de histórico. Desaparece com o
+  tempo; não há ação a tomar.
+- **FuzzingID:** não há integração com OSS-Fuzz nem fuzzer contínuo —
+  não aplicável a um PWA local; a cobertura é feita por testes
+  unitários, de componente e adversário.
+- **CIIBestPracticesID:** o projeto não tem o selo de melhores práticas
+  da OpenSSF (CII). Pode ser buscado no futuro; não bloqueia nada.
+- **PinnedDependenciesID — `pipCommand` (limitação conhecida):** o
+  Scorecard exige que comandos `pip install` sejam fixados por hash.
+  Hash pinning no PyPI é incompatível com os pins exatos do próprio
+  Semgrep: o semgrep 1.188.0 (o mais recente) exige `mcp==1.29.0`
+  exato, e um arquivo `requirements.txt` com hash fixando `mcp==1.29.0`
+  **cria** um alerta HIGH do Dependabot (GHSA-qx49, corrigido só no
+  mcp 1.30.0) — trocar um item de maturidade por uma vulnerabilidade
+  HIGH seria pior. Por isso o Semgrep é instalado por pin de versão
+  (`pipx install semgrep==1.188.0`), que é a mitigação aplicada, e o
+  sub-item fica documentado como limitação conhecida. Não foi usado
+  arquivo `requirements.txt` com hash neste repo.
+- **VulnerabilitiesID:** reflete os alertas do Dependabot — zerado com
+  os bumps da seção 11; se um novo alerta surgir, o Dependabot abre PR
+  e a correção segue a regra 23.
