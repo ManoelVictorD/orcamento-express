@@ -317,7 +317,9 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   check horário do Pages (HTTP 200 + HTML referenciando bundle JS e CSS
   compilados + CSP via meta) com abertura de issue de alerta (sem
   duplicar). Sem `uses:` — nenhuma Action de terceiros, nada a fixar por
-  SHA e nada a acrescentar ao `actions.lock`.
+  SHA; o workflow consta no `actions.lock` com lista vazia (o job
+  `lockfile` do CI falha sem essa entrada — verificado na primeira
+  tentativa, corrigido na mesma passada).
 - **Docs (novos, A21/A26):** `docs/TESTE-ADVERSARIO.md` (26 vetores
   documentados com resultado real + fuzzing) e `docs/INCIDENT-RESPONSE.md`
   (quem age, contenção por cenário, prazos, comunicação, post-mortem).
@@ -341,3 +343,11 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   4 alertas abertos, todos de maturidade do Scorecard (FuzzingID,
   CIIBestPracticesID, CodeReviewID, MaintainedID — severidade nula,
   documentados na §12), 0 de severidade error.
+- **Correção na mesma passada (regra 23):** o primeiro push desta
+  conformidade (`22bbc29b`) deixou o CI vermelho — só o job `lockfile`
+  falhou, porque o `uptime.yml` novo não constava no `actions.lock` (o
+  `gh actions-lock --verify` exige a entrada mesmo para workflow sem
+  Actions). Corrigido com a entrada de lista vazia no `actions.lock`
+  (validado localmente: "All 4 workflows have complete lockfile
+  coverage") e re-enviado; o CI do HEAD final foi acompanhado até ficar
+  verde (ver relatório da passada).

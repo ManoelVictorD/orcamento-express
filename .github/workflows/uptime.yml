@@ -25,8 +25,9 @@
 # local, fora do alcance de qualquer monitoramento remoto).
 #
 # SEGURANÇA: nenhuma credencial — só GETs públicos. Sem `uses:` (nenhuma
-# Action de terceiros), então nada a fixar por SHA (baseline A17) e nada a
-# acrescentar ao `.github/workflows/actions.lock`. Permissões mínimas
+# Action de terceiros), então nada a fixar por SHA (baseline A17); o
+# workflow consta no `.github/workflows/actions.lock` com lista vazia
+# (registro de que foi considerado, não esquecido). Permissões mínimas
 # (contents: read + issues: write só para abrir a issue de alerta).
 name: Monitoramento (uptime)
 
