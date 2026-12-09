@@ -11,7 +11,7 @@ workflows:
         - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
         - 'gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e'
-        - 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3'
+        - 'zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1'
     '.github/workflows/pages.yml':
         - 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
         - 'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b'
@@ -117,9 +117,9 @@ dependencies:
         commit: 'sha1-05b42c624433fc40578a4040d5cf5e36ddca8cde'
         owner_id: 67707773
         repo_id: 421101922
-    'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3':
-        ref: 'v0.9.0'
-        commit: 'sha1-bd12b495c90993a4301c73398142281a61499af3'
+    'zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1':
+        ref: 'v0.9.2'
+        commit: 'sha1-1b4550e929643b8b26a62303c6bd64814271a4f1'
         owner_id: 210636713
         repo_id: 985558803
         uses:
