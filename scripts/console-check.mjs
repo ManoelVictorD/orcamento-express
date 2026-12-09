@@ -100,11 +100,13 @@ function formatArgs(args) {
 // Sanear texto da página antes de logar (CodeQL js/log-injection): o
 // texto vem do console da página (valor fornecido pelo usuário) e
 // quebras de linha / caracteres de controle permitiriam forjar linhas
-// no log. O replace elimina \r, \n e demais controles (vira espaço) e
-// o tamanho é limitado — o log fica numa única linha por achado.
+// no log. O replace ELIMINA \r, \n e demais controles (o CodeQL só
+// reconhece como saneador o replace que apaga a quebra de linha —
+// `replaces(s, "")` — por isso o substituto é a string vazia, não um
+// espaço) e o tamanho é limitado — o log fica numa única linha por achado.
 function sanitizeForLog(value) {
   return String(value ?? '')
-    .replace(/[\r\n\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[\r\n\u0000-\u001F\u007F]/g, '')
     .slice(0, 500);
 }
 
