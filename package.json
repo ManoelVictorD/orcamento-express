@@ -9,7 +9,7 @@
   },
   "description": "Orçamento profissional em PDF para prestadores de serviço — catálogo, desconto, validade, WhatsApp, histórico, offline, em pt-BR. PWA.",
   "devDependencies": {
-    "@eslint/js": "9.39.2",
+    "@eslint/js": "10.0.1",
     "@tailwindcss/vite": "4.1.17",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "16.3.0",
