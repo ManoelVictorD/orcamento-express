@@ -30,7 +30,7 @@ export function calculateTotals(
   if (!Number.isFinite(subtotalCents)) {
     throw new RangeError('Subtotal inválido no cálculo do orçamento.');
   }
-  let discountCents = 0;
+  let discountCents: number;
   if (discount.type === 'percent') {
     discountCents = Math.round((subtotalCents * discount.value) / 100);
   } else {
