@@ -24,10 +24,10 @@
 # THREAT-MODEL §10) nem que o IndexedDB do usuário está íntegro (dado
 # local, fora do alcance de qualquer monitoramento remoto).
 #
-# SEGURANÇA: nenhuma credencial — só GETs públicos. Sem `uses:` (nenhuma
-# Action de terceiros), então nada a fixar por SHA (baseline A17); o
-# workflow consta no `.github/workflows/actions.lock` com lista vazia
-# (registro de que foi considerado, não esquecido). Permissões mínimas
+# SEGURANÇA: nenhuma credencial — só GETs públicos. Sem actions de
+# terceiros (nenhum `uses` neste workflow), então nada a fixar por SHA
+# (baseline A17); o workflow consta no `.github/workflows/actions.lock`
+# com lista vazia (registro de que foi considerado, não esquecido). Permissões mínimas
 # (contents: read + issues: write só para abrir a issue de alerta).
 name: Monitoramento (uptime)
 
@@ -65,7 +65,13 @@ jobs:
           # proíbe frame-ancestors menciona o termo e NÃO pode disparar o
           # alerta, então o teste olha só o conteúdo da meta (com as
           # quebras de linha achatadas, porque a tag ocupa várias linhas).
-          csp=$(echo "$html" | tr '\n' ' ' | grep -o 'http-equiv="Content-Security-Policy"[^>]*' || true)
+          # Sem curto-circuito que engula falha: a ausência da meta não é
+          # falha deste passo (a presença da CSP já é verificada no passo
+          # anterior) — o grep só extrai o conteúdo da meta para o teste
+          # abaixo.
+          if ! csp=$(echo "$html" | tr '\n' ' ' | grep -o 'http-equiv="Content-Security-Policy"[^>]*'); then
+            csp=""
+          fi
           if echo "$csp" | grep -q 'frame-ancestors'; then
             echo "frame-ancestors presente na meta CSP — a diretiva só vale por header e o navegador emite mensagem no console (A39: console totalmente silencioso)"
             exit 1

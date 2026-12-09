@@ -97,6 +97,17 @@ function formatArgs(args) {
     .join(' ');
 }
 
+// Sanear texto da página antes de logar (CodeQL js/log-injection): o
+// texto vem do console da página (valor fornecido pelo usuário) e
+// quebras de linha / caracteres de controle permitiriam forjar linhas
+// no log. O replace elimina \r, \n e demais controles (vira espaço) e
+// o tamanho é limitado — o log fica numa única linha por achado.
+function sanitizeForLog(value) {
+  return String(value ?? '')
+    .replace(/[\r\n\u0000-\u001F\u007F]/g, ' ')
+    .slice(0, 500);
+}
+
 const chrome = spawn(
   chromePath,
   [
@@ -216,26 +227,29 @@ try {
     process.exitCode = 2;
   } else {
     // Interação básica: navegar pelas 4 abas do app e voltar à primeira.
-    for (const label of ['Catálogo', 'Histórico', 'Meu perfil', 'Novo orçamento']) {
-      const evalResult = await send(
-        'Runtime.evaluate',
-        {
-          expression: `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); if (!b) return 'ausente'; b.click(); return 'ok'; })()`,
-          returnByValue: true,
-        },
-        sessionId,
-      );
-      if (evalResult.result.value !== 'ok') {
-        throw new Error(`botão não encontrado no app: ${label}`);
-      }
-      await sleep(800);
+    // Expressão ESTÁTICA (sem interpolação de nenhum valor): construir
+    // JS por interpolação com valor da página é o que o CodeQL sinaliza
+    // (js/bad-code-sanitization) — os rótulos vivem dentro do código
+    // avaliado, como literais, e nada de fora é interpolado. O mesmo
+    // padrão do scripts/console-check.mjs do radar-vivo.
+    const interaction = await send(
+      'Runtime.evaluate',
+      {
+        expression: `(async () => { const out = []; const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms)); for (const label of ['Catálogo', 'Histórico', 'Meu perfil', 'Novo orçamento']) { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === label); if (!b) return 'ausente: ' + label; b.click(); out.push(label); await sleepMs(800); } return out.join(','); })()`,
+        awaitPromise: true,
+        returnByValue: true,
+      },
+      sessionId,
+    );
+    if (typeof interaction.result?.value !== 'string' || !interaction.result.value) {
+      throw new Error(`navegação pelas abas falhou: ${interaction.result?.value ?? 'sem retorno'}`);
     }
     await sleep(1000);
   }
 
   await send('Target.closeTarget', { targetId });
 } catch (error) {
-  console.error(`FALHOU: ${error.message}`);
+  console.error(`FALHOU: ${sanitizeForLog(error.message)}`);
   process.exitCode = process.exitCode ?? 1;
 } finally {
   try {
@@ -251,7 +265,7 @@ if (process.exitCode) process.exit(process.exitCode);
 if (findings.length > 0) {
   console.error(`FALHOU: ${findings.length} mensagem(ns) no console (A39 exige zero):`);
   for (const f of findings) {
-    console.error(`- [${f.source}/${f.type}] ${f.text}`);
+    console.error(`- [${sanitizeForLog(f.source)}/${sanitizeForLog(f.type)}] ${sanitizeForLog(f.text)}`);
   }
   process.exit(1);
 }
