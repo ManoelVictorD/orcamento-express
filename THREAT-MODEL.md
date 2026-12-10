@@ -340,8 +340,8 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
 - **A37 (gate de RLS) / A38 (ferramentas de acesso remoto) / B32 (seeds
   MFA) / M7 (OAuth em MCP):** N/A — sem Supabase, sem ferramenta de
   acesso remoto no repo ou no CI, sem MFA de serviço, sem MCP.
-- **A32:** runtime pinado (`engines: node >=24.22.3` no `package.json`,
-  Node 24.22.3 no CI) — versão com o patch de segurança de 01/dez/2026.
+- **A32:** runtime pinado (`engines: node >=24.24.0` no `package.json`,
+  Node 24.24.0 no CI) — versão com o patch de segurança de 09/dez/2026.
 - **Verificação ao vivo:** CI verde no HEAD anterior (`c0288a79` —
   runs CI/Pages/Scorecard `success`); Pages respondendo 200 com a CSP
   via meta e o bundle atual; branch protection com os 10 status checks

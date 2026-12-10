@@ -59,7 +59,7 @@ npm run typecheck
 npm run build    # typecheck + build de produção (gera o PWA em dist/)
 ```
 
-Requer Node 24.22.3+ (o mínimo com o patch de segurança vigente; o CI usa 24.22.3).
+Requer Node 24.24.0+ (o mínimo com o patch de segurança vigente; o CI usa 24.24.0).
 
 ## Stack
 
