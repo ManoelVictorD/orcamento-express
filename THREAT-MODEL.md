@@ -424,3 +424,10 @@ Passada de conformidade do lote GitHub 08/12, contra a baseline v2.4
   no `vite preview` (reproduzido e confirmado localmente antes do
   push: sem o flag, `127.0.0.1` dá 000; com o flag, 200 e o check
   passa com 0 mensagens).
+
+## Canary token (A49)
+
+- **Status: PLANTADA 11/12/2026.** URL: http://canarytokens.com/stuff/terms/about/bdrk7jfvl6aggmolyqu21lezf/index.html — alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial).
+- **Como foi plantada:** token do tipo URL gerado em canarytokens.org em 11/12/2026, com o memo `orcamento-express-readme`; URL colada no README (seção Segurança) e registrada aqui.
+- **Gatilho de revisita:** se o alerta não chegar num teste de disparo, revisar o token no canarytokens.org.
+- **NUNCA plantar canary do tipo credencial** (chave falsa): ela tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.

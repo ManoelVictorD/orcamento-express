@@ -105,7 +105,7 @@ Multiusuário/login, sincronização em nuvem, pagamento (Pix/cartão), emissão
 - Service worker com precache **só de assets públicos** — nenhum dado de usuário entra no cache.
 - Dependabot + `npm audit` no CI; Gitleaks com varredura de histórico completo; Trivy nas dependências; Semgrep SAST com SARIF.
 - Modelo de ameaça em [`THREAT-MODEL.md`](THREAT-MODEL.md). Para reportar uma vulnerabilidade, veja [`SECURITY.md`](SECURITY.md).
-
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/stuff/terms/about/bdrk7jfvl6aggmolyqu21lezf/index.html — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 ## Próximos passos / Roadmap (v2)
 
 A v1 é a versão recomendada; as expansões abaixo já estão definidas e documentadas (sem promessa de prazo):
