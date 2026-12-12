@@ -20,16 +20,26 @@ export function calculateTotals(
   items: Pick<QuoteItemInput, 'quantity' | 'unitPriceCents'>[],
   discount: DiscountInput,
 ): QuoteTotals {
+  if (!Number.isFinite(discount.value) || discount.value < 0) {
+    throw new RangeError('Desconto inválido no cálculo do orçamento.');
+  }
+  if (discount.type === 'percent' && discount.value > 100) {
+    throw new RangeError('Desconto percentual acima de 100%.');
+  }
   const subtotalCents = items.reduce((sum, item) => {
+    if (!Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 10_000) {
+      throw new RangeError('Quantidade inválida no cálculo do orçamento.');
+    }
     const lineCents = Math.round(item.quantity * item.unitPriceCents);
-    if (!Number.isFinite(lineCents) || lineCents < 0) {
+    if (!Number.isSafeInteger(lineCents) || lineCents < 0) {
       throw new RangeError('Item com valor inválido no cálculo do orçamento.');
     }
-    return sum + lineCents;
+    const total = sum + lineCents;
+    if (!Number.isSafeInteger(total)) {
+      throw new RangeError('Subtotal acima do limite seguro em centavos.');
+    }
+    return total;
   }, 0);
-  if (!Number.isFinite(subtotalCents)) {
-    throw new RangeError('Subtotal inválido no cálculo do orçamento.');
-  }
   let discountCents: number;
   if (discount.type === 'percent') {
     discountCents = Math.round((subtotalCents * discount.value) / 100);
@@ -60,7 +70,7 @@ export function nextQuoteNumber(existingNumbers: string[], now = new Date()): st
   const prefix = `${year}-`;
   let max = 0;
   for (const n of existingNumbers) {
-    if (typeof n !== 'string' || !n.startsWith(prefix)) continue;
+    if (typeof n !== 'string' || !/^\d{4}-\d+$/.test(n) || !n.startsWith(prefix)) continue;
     const seq = Number(n.slice(prefix.length));
     if (Number.isInteger(seq) && seq > max) max = seq;
   }

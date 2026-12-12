@@ -144,8 +144,9 @@ export async function createQuote(
     const fromExisting = nextQuoteNumber(existing.map((q) => q.number));
     const seq = await db.sequencias.get(year);
     const fromCounter = `${year}-${String((seq?.last ?? 0) + 1).padStart(4, '0')}`;
-    // Formato fixo AAAA-NNNN: a comparação de strings ordena como número.
-    const number = fromExisting > fromCounter ? fromExisting : fromCounter;
+    // Comparação numérica da sequência (string quebra acima de 9999).
+    const seqOf = (n: string) => Number(n.slice(5)) || 0;
+    const number = seqOf(fromExisting) > seqOf(fromCounter) ? fromExisting : fromCounter;
     await db.sequencias.put({ last: Number(number.slice(5)), year });
     const now = Date.now();
     const id = await db.orcamentos.add({ ...input, createdAt: now, number, updatedAt: now });

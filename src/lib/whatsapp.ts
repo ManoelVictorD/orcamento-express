@@ -42,8 +42,21 @@ export function digitsOnly(phone: string): string {
  */
 export function normalizeWhatsAppNumber(phone: string): string {
   const digits = digitsOnly(phone);
-  if (digits.length === 10 || digits.length === 11) return `55${digits}`;
-  if (digits.length === 12 || digits.length === 13) return digits;
+  const dddValido = (ddd: string) => {
+    const n = Number(ddd);
+    return n >= 11 && n <= 99;
+  };
+  if (digits.length === 10 || digits.length === 11) {
+    // Só prefixa 55 com DDD brasileiro válido (11-99).
+    return dddValido(digits.slice(0, 2)) ? `55${digits}` : '';
+  }
+  if (digits.length === 12 || digits.length === 13) {
+    if (digits.startsWith('55')) {
+      return dddValido(digits.slice(2, 4)) ? digits : '';
+    }
+    // Número estrangeiro com código do país: usa como está.
+    return phone.trim().startsWith('+') ? digits : '';
+  }
   return '';
 }
 

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createQuote, db, loadProviderProfile, type QuoteLine } from '../db/db';
 import { formatBRL, parseBRLToCents } from '../lib/money';
 import { calculateTotals, nextQuoteNumber } from '../lib/quote';
-import { providerInputSchema, clientInputSchema, discountSchema } from '../lib/schemas';
+import { quoteInputSchema } from '../lib/schemas';
 import { buildWhatsAppMessage, buildWhatsAppUrl, type WhatsAppQuote } from '../lib/whatsapp';
 import { Button, Card, Field, inputClassName } from '../components/ui';
 import { QuotePreview, type PreviewData } from '../components/QuotePreview';
@@ -32,6 +32,7 @@ async function markQuoteAsSent(id: number): Promise<void> {
 export function QuoteBuilder() {
   const catalog = useLiveQuery(() => db.catalogo.orderBy('name').toArray(), []);
   const existingQuotes = useLiveQuery(() => db.orcamentos.toArray(), []);
+  const sequences = useLiveQuery(() => db.sequencias.toArray(), []);
 
   const [providerName, setProviderName] = useState('');
   const [providerTrade, setProviderTrade] = useState('');
@@ -50,6 +51,16 @@ export function QuoteBuilder() {
   const [notice, setNotice] = useState('');
   const [savedNumber, setSavedNumber] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  // Qualquer edição após salvar invalida o registro salvo: PDF/WhatsApp
+  // nunca misturam dados novos com número antigo.
+  const invalidateSaved = () => {
+    if (savedId !== null) {
+      setSavedId(null);
+      setSavedNumber(null);
+      setNotice('Alterações feitas após salvar — salve novamente para gerar o documento.');
+    }
+  };
   // Data de emissão da pré-visualização: fixada na montagem, para a data
   // não mudar a cada render (e para o componente ser puro).
   const [previewCreatedAt] = useState(() => Date.now());
@@ -70,8 +81,12 @@ export function QuoteBuilder() {
 
   const previewNumber = useMemo(() => {
     if (savedNumber) return savedNumber;
-    return nextQuoteNumber((existingQuotes ?? []).map((q) => q.number));
-  }, [existingQuotes, savedNumber]);
+    const year = new Date().getFullYear();
+    const fromCounter = (sequences ?? []).find((s) => s.year === year)?.last ?? 0;
+    const numbers = (existingQuotes ?? []).map((q) => q.number);
+    if (fromCounter > 0) numbers.push(`${year}-${fromCounter}`);
+    return nextQuoteNumber(numbers);
+  }, [existingQuotes, sequences, savedNumber]);
 
   /** Linhas válidas para o cálculo (quantidade e preço numéricos e > 0). */
   const parsedLines: { name: string; unit: string; quantity: number; unitPriceCents: number; catalogItemId: number }[] =
@@ -124,6 +139,7 @@ export function QuoteBuilder() {
   };
 
   function addLine() {
+    invalidateSaved();
     const item = (catalog ?? []).find((c) => String(c.id) === selectedCatalogId);
     if (!item || item.id === undefined) {
       setError('Escolha um item do catálogo para adicionar.');
@@ -145,10 +161,12 @@ export function QuoteBuilder() {
   }
 
   function updateLine(key: number, patch: Partial<BuilderLine>) {
+    invalidateSaved();
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   }
 
   function removeLine(key: number) {
+    invalidateSaved();
     setLines((prev) => prev.filter((l) => l.key !== key));
   }
 
@@ -174,39 +192,39 @@ export function QuoteBuilder() {
   }
 
   async function save(status: 'rascunho' | 'enviado') {
+    if (saving) return; // duplo clique não duplica
     setError('');
     setNotice('');
-    const provider = providerInputSchema.safeParse({
-      document: providerDocument,
-      name: providerName,
-      phone: providerPhone,
-      trade: providerTrade,
+    if (parsedLines.length === 0 || parsedLines.length !== lines.length) {
+      setError('Confira os itens: quantidade (até 10.000) e preço válidos em todos.');
+      return;
+    }
+    const parsed = quoteInputSchema.safeParse({
+      client: { name: clientName, phone: clientPhone },
+      discount,
+      items: parsedLines.map((l) => ({
+        catalogItemId: l.catalogItemId,
+        quantity: l.quantity,
+        unitPriceCents: l.unitPriceCents,
+      })),
+      notes,
+      provider: {
+        document: providerDocument,
+        name: providerName,
+        phone: providerPhone,
+        trade: providerTrade,
+      },
+      terms,
+      validityDays: Number(validityDays),
     });
-    if (!provider.success) {
-      setError(provider.error.issues[0]?.message ?? 'Dados do prestador inválidos.');
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Dados do orçamento inválidos.');
       return;
     }
-    const client = clientInputSchema.safeParse({ name: clientName, phone: clientPhone });
-    if (!client.success) {
-      setError(client.error.issues[0]?.message ?? 'Dados do cliente inválidos.');
-      return;
-    }
-    const discountParsed = discountSchema.safeParse(discount);
-    if (!discountParsed.success) {
-      setError(discountParsed.error.issues[0]?.message ?? 'Desconto inválido.');
-      return;
-    }
-    const validity = Number(validityDays);
-    if (!Number.isInteger(validity) || validity < 1 || validity > 90) {
-      setError('A validade precisa ser de 1 a 90 dias.');
-      return;
-    }
-    if (parsedLines.length === 0) {
-      setError('Adicione ao menos 1 item com quantidade e preço válidos.');
-      return;
-    }
-    if (notes.length > 500 || terms.length > 500) {
-      setError('Observações e condições têm no máximo 500 caracteres cada.');
+    try {
+      calculateTotals(parsedLines, parsed.data.discount);
+    } catch {
+      setError('Os valores do orçamento excedem o limite seguro. Confira quantidades e preços.');
       return;
     }
     const quoteLines: QuoteLine[] = parsedLines.map((l) => ({
@@ -216,19 +234,19 @@ export function QuoteBuilder() {
       unit: l.unit as QuoteLine['unit'],
       unitPriceCents: l.unitPriceCents,
     }));
+    setSaving(true);
     try {
       const { id, number } = await createQuote({
-        client: client.data,
-        discount: discountParsed.data,
+        client: parsed.data.client,
+        discount: parsed.data.discount,
         items: quoteLines,
-        notes: notes.trim(),
-        provider: provider.data,
+        notes: parsed.data.notes,
+        provider: parsed.data.provider,
         status,
-        terms: terms.trim(),
-        validityDays: validity,
+        terms: parsed.data.terms,
+        validityDays: parsed.data.validityDays,
       });
       setSavedId(id);
-      // O número exibido é o atribuído pelo banco — nunca o da prévia.
       setSavedNumber(number);
       setNotice(
         status === 'enviado'
@@ -237,6 +255,8 @@ export function QuoteBuilder() {
       );
     } catch {
       setError('Não foi possível salvar o orçamento. Tente novamente.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -273,16 +293,16 @@ export function QuoteBuilder() {
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Seu nome / negócio">
-              <input className={inputClassName} value={providerName} onChange={(e) => setProviderName(e.target.value)} placeholder="Ex.: João Silva — Reformas" maxLength={80} autoComplete="off" />
+              <input className={inputClassName} value={providerName} onChange={(e) => { invalidateSaved(); setProviderName(e.target.value); }} placeholder="Ex.: João Silva — Reformas" maxLength={80} autoComplete="off" />
             </Field>
             <Field label="Ofício">
-              <input className={inputClassName} value={providerTrade} onChange={(e) => setProviderTrade(e.target.value)} placeholder="Ex.: Pedreiro" maxLength={80} autoComplete="off" />
+              <input className={inputClassName} value={providerTrade} onChange={(e) => { invalidateSaved(); setProviderTrade(e.target.value); }} placeholder="Ex.: Pedreiro" maxLength={80} autoComplete="off" />
             </Field>
             <Field label="WhatsApp / telefone">
-              <input className={inputClassName} value={providerPhone} onChange={(e) => setProviderPhone(e.target.value)} placeholder="(31) 99999-0000" inputMode="tel" maxLength={20} autoComplete="off" />
+              <input className={inputClassName} value={providerPhone} onChange={(e) => { invalidateSaved(); setProviderPhone(e.target.value); }} placeholder="(31) 99999-0000" inputMode="tel" maxLength={20} autoComplete="off" />
             </Field>
             <Field label="CPF / CNPJ (opcional)">
-              <input className={inputClassName} value={providerDocument} onChange={(e) => setProviderDocument(e.target.value)} placeholder="000.000.000-00" maxLength={30} autoComplete="off" />
+              <input className={inputClassName} value={providerDocument} onChange={(e) => { invalidateSaved(); setProviderDocument(e.target.value); }} placeholder="000.000.000-00" maxLength={30} autoComplete="off" />
             </Field>
           </div>
         </Card>
@@ -291,10 +311,10 @@ export function QuoteBuilder() {
           <h2 className="font-display text-xl font-bold text-sage-900">Para quem é o orçamento</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Nome do cliente">
-              <input className={inputClassName} value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex.: Maria Souza" maxLength={80} autoComplete="off" />
+              <input className={inputClassName} value={clientName} onChange={(e) => { invalidateSaved(); setClientName(e.target.value); }} placeholder="Ex.: Maria Souza" maxLength={80} autoComplete="off" />
             </Field>
             <Field label="WhatsApp do cliente (opcional)" hint="Para abrir a conversa direta no envio.">
-              <input className={inputClassName} value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} placeholder="(31) 98888-0000" inputMode="tel" maxLength={20} autoComplete="off" />
+              <input className={inputClassName} value={clientPhone} onChange={(e) => { invalidateSaved(); setClientPhone(e.target.value); }} placeholder="(31) 98888-0000" inputMode="tel" maxLength={20} autoComplete="off" />
             </Field>
           </div>
         </Card>
@@ -389,7 +409,7 @@ export function QuoteBuilder() {
               <input
                 className={inputClassName}
                 value={discountText}
-                onChange={(e) => setDiscountText(e.target.value)}
+                onChange={(e) => { invalidateSaved(); setDiscountText(e.target.value); }}
                 placeholder={discountType === 'percent' ? '0' : '0,00'}
                 inputMode="decimal"
                 autoComplete="off"
@@ -399,7 +419,7 @@ export function QuoteBuilder() {
               <input
                 className={inputClassName}
                 value={validityDays}
-                onChange={(e) => setValidityDays(e.target.value)}
+                onChange={(e) => { invalidateSaved(); setValidityDays(e.target.value); }}
                 inputMode="numeric"
                 autoComplete="off"
               />
@@ -410,7 +430,7 @@ export function QuoteBuilder() {
               <textarea
                 className={`${inputClassName} min-h-20 resize-y`}
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={(e) => { invalidateSaved(); setNotes(e.target.value); }}
                 maxLength={500}
                 placeholder="Ex.: execução em até 5 dias úteis após o aceite."
               />
@@ -419,7 +439,7 @@ export function QuoteBuilder() {
               <textarea
                 className={`${inputClassName} min-h-20 resize-y`}
                 value={terms}
-                onChange={(e) => setTerms(e.target.value)}
+                onChange={(e) => { invalidateSaved(); setTerms(e.target.value); }}
                 maxLength={500}
               />
             </Field>
@@ -440,10 +460,10 @@ export function QuoteBuilder() {
         <div className="flex flex-wrap gap-2">
           {savedId === null ? (
             <>
-              <Button variant="primary" onClick={() => save('rascunho')}>
+              <Button variant="primary" onClick={() => save('rascunho')} disabled={saving}>
                 Salvar rascunho
               </Button>
-              <Button variant="terra" onClick={() => save('enviado')}>
+              <Button variant="terra" onClick={() => save('enviado')} disabled={saving}>
                 Salvar como enviado
               </Button>
             </>

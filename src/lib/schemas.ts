@@ -121,7 +121,7 @@ export type ClientInput = z.infer<typeof clientInputSchema>;
 export const quoteInputSchema = z.object({
   client: clientInputSchema,
   discount: discountSchema,
-  items: z.array(quoteItemInputSchema).min(1, 'O orçamento precisa de ao menos 1 item.'),
+  items: z.array(quoteItemInputSchema).min(1, 'O orçamento precisa de ao menos 1 item.').max(100, 'O orçamento pode ter no máximo 100 itens.'),
   notes: textSchema(MAX_TEXT_LENGTH),
   provider: providerInputSchema,
   terms: textSchema(MAX_TEXT_LENGTH),
