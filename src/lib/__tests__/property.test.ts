@@ -252,10 +252,13 @@ describe('whatsapp — propriedades', () => {
     fc.assert(
       fc.property(fc.string({ maxLength: 15, unit: fc.constantFrom(..."0123456789".split('')) }), (digits) => {
         const normalized = normalizeWhatsAppNumber(digits);
+        const dddOk = (d: string) => Number(d) >= 11 && Number(d) <= 99;
         if (digits.length === 10 || digits.length === 11) {
-          expect(normalized).toBe(`55${digits}`);
+          expect(normalized).toBe(dddOk(digits.slice(0, 2)) ? `55${digits}` : '');
         } else if (digits.length === 12 || digits.length === 13) {
-          expect(normalized).toBe(digits);
+          expect(normalized).toBe(
+            digits.startsWith('55') && dddOk(digits.slice(2, 4)) ? digits : '',
+          );
         } else {
           expect(normalized).toBe('');
         }
