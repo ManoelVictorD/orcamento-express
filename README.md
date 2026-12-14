@@ -120,3 +120,6 @@ A v1 é a versão recomendada; as expansões abaixo já estão definidas e docum
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
