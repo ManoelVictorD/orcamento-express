@@ -35,7 +35,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Responsivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Offline/PWA | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Migração/dados | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Backup/restore | evidência | backup/restore documentado e testado |
+| Backup/restore | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
 | Caos/resiliência | evidência | timeout/retry/fail-closed testados (A10/A22) |
 | Observabilidade | evidência | uptime/health/log sem PII (A11/A28) |
 | Aceitação/UAT | evidência | critérios e demo no README; revisão do Manoel pós-publicação |
@@ -47,4 +47,4 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Conformidade LGPD | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Firmware/HIL | N/A | sem firmware/hardware |
 
-GAPs abertos nesta data: Carga, Estresse, Soak, Spike, Pentest, Mutação, Snapshot, Dispositivo, Responsivo, Offline/PWA, Migração/dados, i18n, Conformidade LGPD.
+GAPs abertos nesta data (revisado 15/12/2026): Carga, Estresse, Soak, Spike, Pentest, Mutação, Snapshot, Dispositivo, Responsivo, Offline/PWA, Migração/dados, Backup/restore, i18n, Conformidade LGPD.

@@ -5,7 +5,7 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
-import { createQuote, db, loadProviderProfile, type QuoteLine } from '../db/db';
+import { createQuote, db, loadProviderProfile, validCatalog, validQuotes, type QuoteLine } from '../db/db';
 import { formatBRL, parseBRLToCents } from '../lib/money';
 import { calculateTotals, nextQuoteNumber } from '../lib/quote';
 import { quoteInputSchema } from '../lib/schemas';
@@ -30,8 +30,8 @@ async function markQuoteAsSent(id: number): Promise<void> {
 }
 
 export function QuoteBuilder() {
-  const catalog = useLiveQuery(() => db.catalogo.orderBy('name').toArray(), []);
-  const existingQuotes = useLiveQuery(() => db.orcamentos.toArray(), []);
+  const catalog = useLiveQuery(async () => validCatalog(await db.catalogo.orderBy('name').toArray()), []);
+  const existingQuotes = useLiveQuery(async () => validQuotes(await db.orcamentos.toArray()), []);
   const sequences = useLiveQuery(() => db.sequencias.toArray(), []);
 
   const [providerName, setProviderName] = useState('');

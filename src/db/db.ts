@@ -9,6 +9,7 @@
  * muda — o valor combinado com o cliente é preservado.
  */
 import Dexie, { type EntityTable } from 'dexie';
+import { z } from 'zod';
 import type { DiscountInput, QuoteStatus, Unit } from '../lib/schemas';
 import { nextQuoteNumber } from '../lib/quote';
 
@@ -103,6 +104,17 @@ class OrcamentoExpressDB extends Dexie {
 
 export const db = new OrcamentoExpressDB();
 
+
+// Validação na leitura (15/12): registro corrompido/adulterado no
+// IndexedDB não quebra render nem número financeiro — é filtrado.
+const unitRow = z.enum(['un', 'diária', 'hora', 'm²', 'm', 'kg', 'pacote', 'mês']).catch('un' as Unit);
+export const catalogItemRow = z.object({ id: z.number().optional(), name: z.string().min(1).max(200), description: z.string().max(1000), unit: unitRow, unitPriceCents: z.number().int().min(0), createdAt: z.number() });
+export const quoteRow = z.object({ id: z.number().optional(), number: z.string().regex(/^\d{4}-\d+$/), provider: z.object({ name: z.string().max(200), trade: z.string().max(200), phone: z.string().max(40), document: z.string().max(40) }), client: z.object({ name: z.string().max(200), phone: z.string().max(40) }), items: z.array(z.object({ catalogItemId: z.number(), name: z.string().max(200), unit: unitRow, quantity: z.number().positive(), unitPriceCents: z.number().int().min(0) })).max(200), discount: z.object({ type: z.enum(['percent', 'fixed']), value: z.number().min(0) }), validityDays: z.number().int().min(0).max(3650), notes: z.string().max(2000), terms: z.string().max(2000), status: z.enum(['rascunho', 'enviado', 'aprovado', 'recusado']), createdAt: z.number(), updatedAt: z.number() });
+export const providerRow = z.object({ id: z.number().optional(), name: z.string().max(200), trade: z.string().max(200), phone: z.string().max(40), document: z.string().max(40) });
+export function validCatalog(rows: unknown[]): CatalogItem[] { return rows.filter((r): r is CatalogItem => catalogItemRow.safeParse(r).success); }
+export function validQuotes(rows: unknown[]): Quote[] { return rows.filter((r): r is Quote => quoteRow.safeParse(r).success); }
+export function validProviders(rows: unknown[]): ProviderProfile[] { return rows.filter((r): r is ProviderProfile => providerRow.safeParse(r).success); }
+
 /** Itens de exemplo (vários ofícios) na primeira abertura do app. */
 const SEED_ITEMS: Omit<CatalogItem, 'id' | 'createdAt'>[] = [
   { description: 'Dia de trabalho em obra (8h), com ferramentas próprias.', name: 'Diária de pedreiro', unit: 'diária', unitPriceCents: 28000 },
@@ -140,7 +152,7 @@ export async function createQuote(
 ): Promise<{ id: number; number: string }> {
   const year = new Date().getFullYear();
   return db.transaction('rw', [db.orcamentos, db.sequencias], async () => {
-    const existing = await db.orcamentos.toArray();
+    const existing = validQuotes(await db.orcamentos.toArray());
     const fromExisting = nextQuoteNumber(existing.map((q) => q.number));
     const seq = await db.sequencias.get(year);
     const fromCounter = `${year}-${String((seq?.last ?? 0) + 1).padStart(4, '0')}`;
@@ -166,6 +178,5 @@ export async function saveProviderProfile(profile: Omit<ProviderProfile, 'id'>):
 }
 
 export async function loadProviderProfile(): Promise<ProviderProfile | undefined> {
-  const all = await db.perfil.toArray();
-  return all[0];
+  return validProviders(await db.perfil.toArray())[0];
 }

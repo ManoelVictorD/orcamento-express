@@ -5,7 +5,7 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
-import { createQuote, db, type Quote } from '../db/db';
+import { createQuote, db, type Quote, validQuotes } from '../db/db';
 import { formatBRL } from '../lib/money';
 import { calculateTotals, formatDateBR, isExpired } from '../lib/quote';
 import { QUOTE_STATUSES, type QuoteStatus } from '../lib/schemas';
@@ -69,7 +69,7 @@ async function updateQuoteStatus(id: number, status: QuoteStatus): Promise<void>
 }
 
 export function Historico() {
-  const quotes = useLiveQuery(() => db.orcamentos.orderBy('createdAt').reverse().toArray(), []);
+  const quotes = useLiveQuery(async () => validQuotes(await db.orcamentos.orderBy('createdAt').reverse().toArray()), []);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'todos' | QuoteStatus>('todos');
   const [viewingId, setViewingId] = useState<number | undefined>(undefined);
