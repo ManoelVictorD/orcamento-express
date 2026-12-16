@@ -4,6 +4,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   test: {
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json-summary'],
+      include: ['src/lib/**', 'src/db/**'],
+      thresholds: { statements: 87, branches: 81, functions: 82, lines: 89 },
+    },
+    
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
