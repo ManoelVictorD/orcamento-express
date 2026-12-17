@@ -321,3 +321,14 @@ jobs:
         env:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: npm run test:ui-elevacao
+      - name: QA visual 3 viewports + console zero + estados (1440/768/390)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: node scripts/visual-qa-check.mjs --serve dist --base /orcamento-express/
+      - name: Publicar screenshots divergentes (revisão visual)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+        with:
+          name: visual-actual-orcamento-express
+          path: visual-actual
+          if-no-files-found: ignore

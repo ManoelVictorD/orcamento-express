@@ -22,6 +22,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 export default function App() {
+  useEffect(() => { document.getElementById('carregando-inicial')?.remove(); }, []);
   const [tab, setTab] = useState<Tab>('novo');
   const [seedError, setSeedError] = useState('');
 
