@@ -11,6 +11,9 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 0'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 
@@ -30,7 +33,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # fast-check é devDependency (package.json + package-lock.json),
-      # instalado pelo `npm ci` — nunca ad-hoc (zizmor adhoc-packages).
+      # instalado pelo `npm ci --ignore-scripts` — nunca ad-hoc (zizmor adhoc-packages).
       - run: npx vitest run --config fuzz/vitest.fuzz.config.ts
