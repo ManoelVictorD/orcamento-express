@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   build: {
     // Code-splitting (ESP-04/15): vendor em chunk próprio cacheável.
-    rollupOptions: { output: { manualChunks: { vendor: ['react', 'react-dom'], dados: ['dexie', 'zod'] } } },
+    rollupOptions: { output: { manualChunks: (id: string) => id.includes('node_modules/react') ? 'vendor' : (id.includes('node_modules/dexie') || id.includes('node_modules/zod')) ? 'dados' : undefined } },
   },
   base: '/orcamento-express/',
   plugins: [
