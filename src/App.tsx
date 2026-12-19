@@ -58,7 +58,7 @@ export default function App() {
             </div>
             <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-right text-xs leading-relaxed text-white/90">
               <p>
-                <strong className="text-terra-300">100% offline</strong> · seus dados ficam no seu
+                <strong className="text-terra-100">100% offline</strong> · seus dados ficam no seu
                 aparelho
               </p>
               <p>Nada é enviado para servidor nenhum.</p>

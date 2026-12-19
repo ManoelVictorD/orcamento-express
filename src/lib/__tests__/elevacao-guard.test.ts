@@ -36,3 +36,15 @@ describe("elevação — innerHTML seguro e monolito de UI", () => {
     }
   });
 });
+
+// Regressao 2026-12-19 (AUD-04): axe serious color-contrast no selo
+// "100% offline" (terra-300 #fdba74 sobre o fundo do selo rendia 3,95:1,
+// abaixo dos 4,5:1 do WCAG AA para texto pequeno). O selo usa terra-100
+// (#ffedd5, 5,82:1 sobre o mesmo fundo).
+describe("regressao color-contrast do selo offline", () => {
+  it("selo 100% offline usa text-terra-100, nunca text-terra-300", () => {
+    const app = readFileSync(join(SRC, "App.tsx"), "utf8");
+    expect(app).toContain('<strong className="text-terra-100">100% offline</strong>');
+    expect(app).not.toContain('<strong className="text-terra-300">100% offline</strong>');
+  });
+});
