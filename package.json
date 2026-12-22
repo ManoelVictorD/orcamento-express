@@ -5,7 +5,7 @@
     "dexie": "4.2.1",
     "dexie-react-hooks": "^4.4.0",
     "react": "19.2.1",
-    "react-dom": "19.2.1",
+    "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "description": "Orçamento profissional em PDF para prestadores de serviço — catálogo, desconto, validade, WhatsApp, histórico, offline, em pt-BR. PWA.",
@@ -19,7 +19,7 @@
     "@testing-library/user-event": "14.6.14",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
