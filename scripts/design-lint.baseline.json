@@ -1,0 +1,30 @@
+{
+  "criterio": "A160 design-lint ratchet",
+  "nota": "Valores crus existentes na adocao. Falha se aumentar ou surgir valor novo fora desta baseline. Baixar a baseline ao migrar para token: node scripts/design-lint.mjs --update-baseline",
+  "total": 26,
+  "entradas": {
+    "elevacao-a11y.css|cor|#111827": 1,
+    "elevacao-a11y.css|cor|#fff": 1,
+    "elevacao-a11y.css|espaco|-9999px": 1,
+    "elevacao-a11y.css|espaco|1rem": 1,
+    "elevacao-a11y.css|espaco|6rem": 1,
+    "index.html|cor|#c2410c": 1,
+    "index.html|espaco|2rem": 1,
+    "index.html|tipografia|font-family:sans-serif": 1,
+    "src/index.css|cor|#0e7490": 1,
+    "src/index.css|cor|#0e749014": 2,
+    "src/index.css|cor|#4d7c0f": 1,
+    "src/index.css|cor|#c2410c": 1,
+    "src/index.css|cor|#fff": 1,
+    "src/index.css|cor|#fff7ed": 1,
+    "src/index.css|cor|rgba(": 1,
+    "src/index.css|espaco|1.25rem": 2,
+    "src/index.css|espaco|4px": 1,
+    "src/index.css|espaco|75rem": 1,
+    "src/index.css|raio|8px": 2,
+    "src/index.css|tipografia|font-family:system-ui,sans-serif": 1,
+    "src/index.css|tipografia|font-family:ui-monospace,menlo,consolas,monospace": 1,
+    "src/index.css|tipografia|font-size:1rem": 1,
+    "src/index.css|tipografia|letter-spacing:02em": 1
+  }
+}

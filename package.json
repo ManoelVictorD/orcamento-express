@@ -53,6 +53,7 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "lint": "eslint .",
+    "design-lint": "node scripts/design-lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
