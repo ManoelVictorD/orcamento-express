@@ -92,3 +92,28 @@ table{display:block;max-width:100%;overflow-x:auto}
 .carregando-inicial::before{content:"";width:1.25rem;height:1.25rem;border-radius:50%;border:3px solid currentColor;border-top-color:transparent;animation:carregando-girar .8s linear infinite}
 @keyframes carregando-girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.carregando-inicial::before{animation:none}}
+
+/* Cores forcadas (ESP-16, 2026-12-23): estado, veredito e foco nao
+   dependem so da paleta propria; entram cores do sistema, borda,
+   padrao de linha e peso de fonte nos seletores reais da interface. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled { color: GrayText; border-color: GrayText; }
+  input, select, textarea { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type='checkbox'], input[type='radio'], input[type='range'] {
+    accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  .card, .cartao { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  [role='alert'] { border: 2px solid Highlight; font-weight: bold; }
+  .carregando-inicial { border: 2px dashed CanvasText; }
+  .botao { border: 1px solid CanvasText; }
+  [aria-current='page'] { background: Highlight; color: HighlightText; border: 2px solid Highlight; font-weight: bold; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
