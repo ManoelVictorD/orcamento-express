@@ -90,12 +90,12 @@ export function isExpired(createdAt: number, validityDays: number, now = Date.no
 /** Formata uma data como `dd/mm/aaaa` em pt-BR. */
 export function formatDateBR(timestamp: number | Date): string {
   const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('pt-BR').format(date);
 }
 
 /** Formata quantidade sem zeros desnecessários: 2,5 (não 2,50); 3 (não 3,0). */
 export function formatQuantity(quantity: number): string {
-  if (!Number.isFinite(quantity)) return '—';
+  if (!Number.isFinite(quantity)) return '-';
   return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(quantity);
 }

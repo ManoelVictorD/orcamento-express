@@ -52,7 +52,7 @@ export default function App() {
                 Orçamento Express
               </h1>
               <p className="mt-2 max-w-xl text-sm text-sage-100">
-                Orçamento profissional em PDF, em minutos, no celular — sem planilha, sem papel
+                Orçamento profissional em PDF, em minutos, no celular, sem planilha, sem papel
                 rabiscado e sem precificar no chute.
               </p>
             </div>
@@ -100,12 +100,12 @@ export default function App() {
       <footer className="border-t border-stone-200 py-6">
         <div className="mx-auto max-w-6xl px-4 text-center text-xs leading-relaxed text-ink-soft sm:px-6">
           <p>
-            <strong className="text-sage-900">Orçamento Express</strong> — feito para quem
+            <strong className="text-sage-900">Orçamento Express</strong>, feito para quem
             trabalha com as mãos e cobra pelo valor do serviço.
           </p>
           <p className="mt-1">
             Código aberto (MIT) · sem conta · sem rastreador · funciona offline · os valores são
-            de responsabilidade de quem emite o orçamento — confira antes de enviar.
+            de responsabilidade de quem emite o orçamento, confira antes de enviar.
           </p>
         </div>
       </footer>

@@ -113,7 +113,7 @@ describe('validade', () => {
 
 describe('formatação', () => {
   it('formata data inválida sem quebrar', () => {
-    expect(formatDateBR(Number.NaN)).toBe('—');
+    expect(formatDateBR(Number.NaN)).toBe('-');
     expect(formatDateBR(new Date('2026-12-07T10:00:00-03:00').getTime())).toBe('07/12/2026');
   });
 
@@ -121,6 +121,6 @@ describe('formatação', () => {
     expect(formatQuantity(3)).toBe('3');
     expect(formatQuantity(2.5)).toBe('2,5');
     expect(formatQuantity(10.25)).toBe('10,25');
-    expect(formatQuantity(Number.NaN)).toBe('—');
+    expect(formatQuantity(Number.NaN)).toBe('-');
   });
 });

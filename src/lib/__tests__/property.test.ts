@@ -198,7 +198,7 @@ describe('quote — propriedades do cálculo', () => {
   it('formatQuantity nunca devolve "—" para número finito', () => {
     fc.assert(
       fc.property(fc.double({ max: 10_000, min: 0.01, noNaN: true }), (quantity) => {
-        expect(formatQuantity(quantity)).not.toBe('—');
+        expect(formatQuantity(quantity)).not.toBe('-');
       }),
     );
   });

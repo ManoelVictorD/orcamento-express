@@ -58,7 +58,7 @@ export function QuoteBuilder() {
     if (savedId !== null) {
       setSavedId(null);
       setSavedNumber(null);
-      setNotice('Alterações feitas após salvar — salve novamente para gerar o documento.');
+      setNotice('Alterações feitas após salvar, salve novamente para gerar o documento.');
     }
   };
   // Data de emissão da pré-visualização: fixada na montagem, para a data
@@ -293,7 +293,7 @@ export function QuoteBuilder() {
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Seu nome / negócio">
-              <input className={inputClassName} value={providerName} onChange={(e) => { invalidateSaved(); setProviderName(e.target.value); }} placeholder="Ex.: João Silva — Reformas" maxLength={80} autoComplete="off" />
+              <input className={inputClassName} value={providerName} onChange={(e) => { invalidateSaved(); setProviderName(e.target.value); }} placeholder="Ex.: João Silva, Reformas" maxLength={80} autoComplete="off" />
             </Field>
             <Field label="Ofício">
               <input className={inputClassName} value={providerTrade} onChange={(e) => { invalidateSaved(); setProviderTrade(e.target.value); }} placeholder="Ex.: Pedreiro" maxLength={80} autoComplete="off" />
@@ -331,7 +331,7 @@ export function QuoteBuilder() {
               <option value="">Escolha um item do catálogo…</option>
               {(catalog ?? []).map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} — {formatBRL(item.unitPriceCents)} / {item.unit}
+                  {item.name}, {formatBRL(item.unitPriceCents)} / {item.unit}
                 </option>
               ))}
             </select>
@@ -342,7 +342,7 @@ export function QuoteBuilder() {
           {lines.length === 0 && (
             <p className="mt-3 text-sm text-ink-soft">
               Nenhum item ainda. Se o catálogo estiver vazio, crie os itens na aba{' '}
-              <strong>Catálogo</strong> — na primeira abertura já há 8 serviços de exemplo.
+              <strong>Catálogo</strong>, na primeira abertura já há 8 serviços de exemplo.
             </p>
           )}
           <ul className="mt-4 space-y-3">
@@ -491,12 +491,12 @@ export function QuoteBuilder() {
           <p className="text-xs text-ink-soft">
             Dica: no diálogo de impressão, escolha “Salvar como PDF”. O documento impresso é
             exatamente a pré-visualização ao lado. O texto do WhatsApp pode ser conferido antes
-            de enviar — nada é enviado sem você tocar.
+            de enviar, nada é enviado sem você tocar.
           </p>
         )}
         {savedId === null && (
           <p className="text-xs text-ink-soft">
-            O botão de WhatsApp aparece depois de salvar — o texto do orçamento é montado com os
+            O botão de WhatsApp aparece depois de salvar, o texto do orçamento é montado com os
             dados da pré-visualização e você confere tudo antes de enviar.
           </p>
         )}

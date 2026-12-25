@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         background_color: '#FFF7ED',
         description:
-          'Orçamento profissional em PDF para prestadores de serviço — catálogo, desconto, validade, WhatsApp, histórico, offline, em pt-BR.',
+          'Orçamento profissional em PDF para prestadores de serviço, catálogo, desconto, validade, WhatsApp, histórico, offline, em pt-BR.',
         display: 'standalone',
         icons: [
           {

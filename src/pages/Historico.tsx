@@ -206,7 +206,7 @@ export function Historico() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-semibold text-ink">
-                      {quote.number} — {quote.client.name}{' '}
+                      {quote.number}, {quote.client.name}{' '}
                       <StatusBadge status={quote.status} />
                       {expired && quote.status !== 'aprovado' && (
                         <span className="ml-2 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">

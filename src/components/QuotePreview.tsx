@@ -188,7 +188,7 @@ export function QuotePreview({ data }: { data: PreviewData }) {
             <p className="border-t border-stone-400 pt-2 font-semibold text-ink">
               {data.clientName || 'Cliente'}
             </p>
-            <p>Cliente — aceite do orçamento</p>
+            <p>Cliente, aceite do orçamento</p>
           </div>
         </section>
 

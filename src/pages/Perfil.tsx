@@ -43,7 +43,7 @@ export function Perfil() {
     }
     try {
       await saveProviderProfile(parsed.data);
-      setNotice('Perfil salvo — seus próximos orçamentos já saem com esses dados.');
+      setNotice('Perfil salvo, seus próximos orçamentos já saem com esses dados.');
     } catch {
       setError('Não foi possível salvar o perfil. Tente novamente.');
     }
@@ -55,7 +55,7 @@ export function Perfil() {
 
   return (
     <Card>
-      <h2 className="font-display text-xl font-bold text-sage-900">Meu perfil — prestador</h2>
+      <h2 className="font-display text-xl font-bold text-sage-900">Meu perfil: prestador</h2>
       <p className="mt-1 text-sm text-ink-soft">
         Esses dados aparecem no timbre de todo orçamento. Nada sai do seu aparelho.
       </p>
@@ -65,7 +65,7 @@ export function Perfil() {
             className={inputClassName}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex.: João Silva — Reformas"
+            placeholder="Ex.: João Silva, Reformas"
             maxLength={80}
             autoComplete="name"
           />

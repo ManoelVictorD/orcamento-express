@@ -90,7 +90,7 @@ export function Catalogo() {
           {editingId !== undefined ? 'Editar item' : 'Novo item / serviço'}
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Monte sua tabela de preços uma vez — depois é só escolher os itens na hora de orçar.
+          Monte sua tabela de preços uma vez, depois é só escolher os itens na hora de orçar.
         </p>
         <form onSubmit={save} className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Nome do item / serviço" error={error || undefined}>
@@ -103,7 +103,7 @@ export function Catalogo() {
               autoComplete="off"
             />
           </Field>
-          <Field label="Preço por unidade (R$)" hint="Ex.: 150,00 — use vírgula ou ponto.">
+          <Field label="Preço por unidade (R$)" hint="Ex.: 150,00, use vírgula ou ponto.">
             <input
               className={inputClassName}
               value={price}
@@ -161,7 +161,7 @@ export function Catalogo() {
         {items === undefined && <p className="mt-2 text-sm text-ink-soft">Carregando…</p>}
         {items !== undefined && items.length === 0 && (
           <p className="mt-2 text-sm text-ink-soft">
-            Nenhum item ainda — adicione o primeiro acima. Na primeira abertura, o app já traz
+            Nenhum item ainda, adicione o primeiro acima. Na primeira abertura, o app já traz
             8 serviços de exemplo de vários ofícios.
           </p>
         )}
@@ -176,7 +176,7 @@ export function Catalogo() {
                     style: 'currency',
                   })}{' '}
                   por {item.unit}
-                  {item.description ? ` — ${item.description}` : ''}
+                  {item.description ? `, ${item.description}` : ''}
                 </p>
               </div>
               <div className="flex gap-2">

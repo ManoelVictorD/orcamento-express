@@ -65,7 +65,7 @@ export function buildWhatsAppMessage(quote: WhatsAppQuote): string {
   const lines: string[] = [];
   lines.push(`*ORÇAMENTO ${quote.number}*`);
   lines.push('');
-  lines.push(`*${quote.providerName}${quote.providerTrade ? ` — ${quote.providerTrade}` : ''}*`);
+  lines.push(`*${quote.providerName}${quote.providerTrade ? `, ${quote.providerTrade}` : ''}*`);
   if (quote.providerPhone) lines.push(`Contato: ${quote.providerPhone}`);
   lines.push('');
   lines.push(`Cliente: ${quote.clientName}`);
@@ -74,7 +74,7 @@ export function buildWhatsAppMessage(quote: WhatsAppQuote): string {
   lines.push('*Itens:*');
   for (const line of quote.lines) {
     lines.push(
-      `• ${line.name} — ${formatQuantity(line.quantity)} ${line.unit} × ${formatBRL(line.unitPriceCents)} = ${formatBRL(line.lineTotalCents)}`,
+      `• ${line.name}, ${formatQuantity(line.quantity)} ${line.unit} × ${formatBRL(line.unitPriceCents)} = ${formatBRL(line.lineTotalCents)}`,
     );
   }
   lines.push('');
