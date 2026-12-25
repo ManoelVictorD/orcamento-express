@@ -27,9 +27,9 @@ describe('buildWhatsAppMessage', () => {
   it('monta o texto com número, itens, desconto e total', () => {
     const message = buildWhatsAppMessage(quote);
     expect(message).toContain('*ORÇAMENTO 2026-0001*');
-    expect(message).toContain('João Silva — Pedreiro');
+    expect(message).toContain('João Silva, Pedreiro');
     expect(message).toContain('Cliente: Maria Souza');
-    expect(message).toContain('Diária de pedreiro — 2 diária × R$ 280,00 = R$ 560,00');
+    expect(message).toContain('Diária de pedreiro, 2 diária × R$ 280,00 = R$ 560,00');
     expect(message).toContain('Subtotal: R$ 625,00');
     expect(message).toContain('Desconto: − R$ 62,50');
     expect(message).toContain('*Total: R$ 562,50*');
