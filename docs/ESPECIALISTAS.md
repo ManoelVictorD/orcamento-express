@@ -141,3 +141,25 @@ firmware. ESP-11 N/A: página estática sem rota própria que mude
 estado. ESP-12 N/A: nenhuma vulnerabilidade confirmada própria
 registrada até esta base, buscado no histórico e no SECURITY.md.
 Sem declaração de conformidade integral da frota.
+
+## ESP-15 a ESP-21 (2026-12-31)
+
+Quem vive do oficio perde o servico quando o orcamento demora ou sai
+errado; a ferramenta promete PDF profissional em minutos, no celular.
+Matriz desta passada:
+
+| Pratica | Veredito | Evidencia |
+| --- | --- | --- |
+| ESP-15 imagem responsiva | N/A | busca executada: os img sao payload adversarial em teste e o new Image vive no comparador de pixels da QA; nenhuma imagem de conteudo na pagina |
+| ESP-16 titulo por vista | PASSA | index.html com titulo do orcamento profissional em PDF; fluxo unico de montagem |
+| ESP-17 excecao nao ignorada | PASSA | espera de fontes da QA como aviso nomeado; perfil salvo ilegivel justificado no formulario |
+| ESP-18 ambiente documentado | PASSA | .env.example novo com variaveis de ferramenta; .env ja protegido no .gitignore |
+| ESP-19 revisao de dependencia | PASSA | dependency review so em pull_request, fail-on-severity high, action fixada por SHA |
+| ESP-20 alerta acionavel | PASSA | criterio de chamado proprio em docs/SLO.md para a pagina publicada |
+| ESP-21 esquema de dados de modelo | N/A | sem treino, inferencia ou biblioteca de modelo; preco e total sao conta declarada |
+
+O perfil do prestador que nao carrega nao pode travar o orcamento:
+o formulario comeca vazio e a justificativa ficou escrita no ponto
+da captura. Sem servidor, o ambiente documentado e so o das
+ferramentas de conferencia, e nenhum valor de cliente entra em
+exemplo de configuracao.

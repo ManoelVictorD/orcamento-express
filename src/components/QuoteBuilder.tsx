@@ -76,7 +76,9 @@ export function QuoteBuilder() {
           setProviderDocument(profile.document);
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        // Perfil salvo ilegivel: formulario comeca vazio, sem travar.
+      });
   }, []);
 
   const previewNumber = useMemo(() => {

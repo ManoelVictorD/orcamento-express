@@ -31,3 +31,12 @@ perdido), tempo até detectar e tempo até rearmar depois da
 recuperação; limiar sem essas quatro medidas revisadas na rotação
 de especialistas é considerado não calibrado. Fonte do método:
 Google SRE Workbook, capítulo 5, Alerting on SLOs.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-31)
+
+Chamado somente com a pagina publicada fora do ar ou gerando PDF
+com total errado, havendo acao imediata ao alcance (republicar,
+reverter, corrigir a conta) e profissional dependendo da ferramenta
+para fechar servico. Erro isolado de sonda abre tarefa priorizada:
+acordar alguem sem acao possivel so gasta a atencao que o defeito
+de total, esse sim capaz de custar um trabalho, vai precisar.
